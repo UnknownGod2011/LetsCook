@@ -1,0 +1,7 @@
+enum: InteractionType
+values:
+  - like
+  - save
+  - share
+  - comment
+  - view

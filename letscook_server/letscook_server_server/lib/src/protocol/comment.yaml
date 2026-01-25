@@ -1,0 +1,13 @@
+class: Comment
+table: comments
+fields:
+  id: int?
+  authorId: int
+  postId: int?
+  recipeId: int?
+  parentCommentId: int?
+  content: String
+  createdAt: DateTime
+  updatedAt: DateTime
+  isActive: bool
+  likesCount: int

@@ -1,0 +1,10 @@
+class: NutritionalInfo
+fields:
+  calories: int?
+  protein: double?
+  carbs: double?
+  fat: double?
+  fiber: double?
+  sugar: double?
+  sodium: double?
+  highlights: List<String>?

@@ -1,0 +1,15 @@
+class: CommunityPost
+table: community_posts
+fields:
+  id: int?
+  authorId: int
+  recipeId: int?
+  title: String
+  content: String?
+  imageUrl: String?
+  createdAt: DateTime
+  updatedAt: DateTime
+  isActive: bool
+  likesCount: int
+  commentsCount: int
+  sharesCount: int

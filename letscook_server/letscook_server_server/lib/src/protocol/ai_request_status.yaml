@@ -1,0 +1,7 @@
+enum: AIRequestStatus
+values:
+  - pending
+  - processing
+  - completed
+  - failed
+  - cancelled

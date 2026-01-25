@@ -1,0 +1,7 @@
+class: UserPreferences
+fields:
+  dietaryRestrictions: List<String>?
+  favoritesCuisines: List<String>?
+  cookingSkillLevel: String
+  allergies: List<String>?
+  preferredMealTypes: List<String>?

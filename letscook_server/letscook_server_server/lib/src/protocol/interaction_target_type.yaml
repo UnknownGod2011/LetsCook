@@ -1,0 +1,5 @@
+enum: InteractionTargetType
+values:
+  - recipe
+  - post
+  - comment

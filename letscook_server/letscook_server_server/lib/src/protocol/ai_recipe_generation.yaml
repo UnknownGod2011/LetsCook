@@ -1,0 +1,16 @@
+class: AIRecipeGeneration
+fields:
+  id: String
+  userId: int
+  prompt: String
+  ingredients: List<String>?
+  dietaryRestrictions: List<String>?
+  cuisine: String?
+  difficulty: DifficultyLevel?
+  maxDuration: int?
+  servings: int?
+  generatedRecipe: Recipe?
+  status: AIRequestStatus
+  errorMessage: String?
+  createdAt: DateTime
+  completedAt: DateTime?

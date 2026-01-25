@@ -1,0 +1,16 @@
+class: AIRecipeRequest
+table: ai_recipe_requests
+fields:
+  id: int?
+  userId: int
+  prompt: String
+  ingredients: List<String>?
+  dietaryRestrictions: List<String>?
+  cuisine: String?
+  difficulty: DifficultyLevel?
+  maxDuration: int?
+  servings: int?
+  createdAt: DateTime
+  status: AIRequestStatus
+  generatedRecipeId: int?
+  errorMessage: String?

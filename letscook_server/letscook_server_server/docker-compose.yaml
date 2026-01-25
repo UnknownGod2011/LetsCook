@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: letscook_server
+      POSTGRES_PASSWORD: "9F35gZZrupj96TiprYRy5qSyAO4dJbQb"
+    volumes:
+      - letscook_server_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "E1JQiwT9DHqthsZdc6EoWfmsp42Oz1Mo"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: letscook_server_test
+      POSTGRES_PASSWORD: "sB4QOfG4fLYzPEjPz7AqGDX6NfuJ8XMo"
+    volumes:
+      - letscook_server_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "BTnNF3j-YomMY4glUJWr5lb9uizmSuBO"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  letscook_server_data:
+  letscook_server_test_data:

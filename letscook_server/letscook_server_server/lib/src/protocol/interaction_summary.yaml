@@ -1,0 +1,11 @@
+class: InteractionSummary
+fields:
+  targetId: int
+  targetType: InteractionTargetType
+  likes: int
+  saves: int
+  shares: int
+  comments: int
+  userHasLiked: bool
+  userHasSaved: bool
+  userHasShared: bool

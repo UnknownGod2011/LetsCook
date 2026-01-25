@@ -1,0 +1,5 @@
+enum: SubscriptionStatus
+values:
+  - free
+  - premium
+  - lifetime

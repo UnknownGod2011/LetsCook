@@ -1,0 +1,7 @@
+class: CookingStep
+fields:
+  stepNumber: int
+  instruction: String
+  cookingTime: Duration?
+  temperature: String?
+  equipment: List<String>?

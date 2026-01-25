@@ -1,0 +1,6 @@
+enum: RecipeSource
+values:
+  - community
+  - ai_generated
+  - imported
+  - curated
