@@ -9,6 +9,26 @@ import 'package:letscook/core/models/community_model.dart';
 /// This file provides generators and utilities for property-based testing
 /// following the design document requirements.
 
+/// Run a property test with the specified number of iterations
+void testProperty<T>(
+  String description,
+  T Function() generator,
+  Future<bool> Function(T) property, {
+  int iterations = 100,
+}) {
+  test(description, () async {
+    for (int i = 0; i < iterations; i++) {
+      final testCase = generator();
+      final result = await property(testCase);
+      expect(
+        result,
+        isTrue,
+        reason: 'Property failed for test case: $testCase (iteration ${i + 1})',
+      );
+    }
+  });
+}
+
 class PropertyTestUtils {
   static final Random _random = Random();
   

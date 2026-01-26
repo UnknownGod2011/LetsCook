@@ -44,23 +44,7 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
 
       final isCurrentlyLiked = currentSummary?.isLikedByUser ?? false;
       
-      // Optimistic update
-      final updatedSummary = (currentSummary ?? UserInteractionSummary(targetId: event.targetId))
-          .copyWith(
-            isLikedByUser: !isCurrentlyLiked,
-            likes: isCurrentlyLiked 
-                ? (currentSummary?.likes ?? 1) - 1 
-                : (currentSummary?.likes ?? 0) + 1,
-          );
-
-      if (currentState is UserInteractionLoaded) {
-        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
-        updatedSummaries[event.targetId] = updatedSummary;
-        
-        emit(currentState.copyWith(summaries: updatedSummaries));
-      }
-
-      // Perform actual operation
+      // Perform actual operation first
       if (isCurrentlyLiked) {
         await _repository.removeLike(event.targetId, event.targetType);
       } else {
@@ -75,23 +59,18 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
         await _repository.addInteraction(interaction);
       }
 
-      // Get updated summary from server
+      // Get updated summary from server and emit once
       final serverSummary = await _repository.getInteractionSummary(event.targetId);
       
-      if (state is UserInteractionLoaded) {
-        final currentLoadedState = state as UserInteractionLoaded;
-        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentLoadedState.summaries);
+      if (currentState is UserInteractionLoaded) {
+        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
         updatedSummaries[event.targetId] = serverSummary;
         
-        emit(currentLoadedState.copyWith(summaries: updatedSummaries));
+        emit(currentState.copyWith(summaries: updatedSummaries));
+      } else {
+        emit(UserInteractionLoaded(summaries: {event.targetId: serverSummary}));
       }
 
-      emit(UserInteractionOperationSuccess(
-        message: isCurrentlyLiked ? 'Removed like' : 'Added like',
-        type: InteractionType.like,
-        targetId: event.targetId,
-        updatedSummary: serverSummary,
-      ));
     } catch (e) {
       emit(UserInteractionError(
         message: e.toString(),
@@ -115,23 +94,7 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
 
       final isCurrentlySaved = currentSummary?.isSavedByUser ?? false;
       
-      // Optimistic update
-      final updatedSummary = (currentSummary ?? UserInteractionSummary(targetId: event.targetId))
-          .copyWith(
-            isSavedByUser: !isCurrentlySaved,
-            saves: isCurrentlySaved 
-                ? (currentSummary?.saves ?? 1) - 1 
-                : (currentSummary?.saves ?? 0) + 1,
-          );
-
-      if (currentState is UserInteractionLoaded) {
-        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
-        updatedSummaries[event.targetId] = updatedSummary;
-        
-        emit(currentState.copyWith(summaries: updatedSummaries));
-      }
-
-      // Perform actual operation
+      // Perform actual operation first
       if (isCurrentlySaved) {
         await _repository.removeSave(event.targetId, event.targetType);
       } else {
@@ -146,23 +109,18 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
         await _repository.addInteraction(interaction);
       }
 
-      // Get updated summary from server
+      // Get updated summary from server and emit once
       final serverSummary = await _repository.getInteractionSummary(event.targetId);
       
-      if (state is UserInteractionLoaded) {
-        final currentLoadedState = state as UserInteractionLoaded;
-        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentLoadedState.summaries);
+      if (currentState is UserInteractionLoaded) {
+        final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
         updatedSummaries[event.targetId] = serverSummary;
         
-        emit(currentLoadedState.copyWith(summaries: updatedSummaries));
+        emit(currentState.copyWith(summaries: updatedSummaries));
+      } else {
+        emit(UserInteractionLoaded(summaries: {event.targetId: serverSummary}));
       }
 
-      emit(UserInteractionOperationSuccess(
-        message: isCurrentlySaved ? 'Removed from saved' : 'Added to saved',
-        type: InteractionType.save,
-        targetId: event.targetId,
-        updatedSummary: serverSummary,
-      ));
     } catch (e) {
       emit(UserInteractionError(
         message: e.toString(),
@@ -202,10 +160,10 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
         emit(currentState.copyWith(summaries: updatedSummaries));
       }
 
-      emit(UserInteractionOperationSuccess(
-        message: 'Shared successfully',
-        type: InteractionType.share,
+      // Trigger actual share action
+      emit(UserInteractionShareRequested(
         targetId: event.targetId,
+        targetType: event.targetType,
         updatedSummary: serverSummary,
       ));
     } catch (e) {
@@ -246,14 +204,9 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
         updatedSummaries[event.targetId] = serverSummary;
         
         emit(currentState.copyWith(summaries: updatedSummaries));
+      } else {
+        emit(UserInteractionLoaded(summaries: {event.targetId: serverSummary}));
       }
-
-      emit(UserInteractionOperationSuccess(
-        message: 'Comment added successfully',
-        type: InteractionType.comment,
-        targetId: event.targetId,
-        updatedSummary: serverSummary,
-      ));
     } catch (e) {
       emit(UserInteractionError(
         message: e.toString(),

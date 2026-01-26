@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,8 +7,17 @@ import 'dart:io';
 import '../../core/blocs/ai_recipe/ai_recipe_bloc.dart';
 import '../../core/blocs/ai_recipe/ai_recipe_event.dart';
 import '../../core/blocs/ai_recipe/ai_recipe_state.dart';
+import '../../core/blocs/subscription/subscription_bloc.dart';
+import '../../core/blocs/subscription/subscription_state.dart';
+import '../../core/services/ai_limit_service.dart';
+import '../../core/services/social_media_service.dart';
 import '../../widgets/recipe_card.dart';
+import '../../widgets/animated_orb.dart';
+import '../../widgets/paywall_widget.dart';
+import '../../widgets/animated_header.dart';
+import '../../widgets/grocery_list_widget.dart';
 import '../recipe/recipe_detail_screen.dart';
+import '../profile/subscription_screen.dart';
 
 class AIRecipeScreen extends StatefulWidget {
   const AIRecipeScreen({super.key});
@@ -19,12 +29,35 @@ class AIRecipeScreen extends StatefulWidget {
 class _AIRecipeScreenState extends State<AIRecipeScreen> {
   final TextEditingController _promptController = TextEditingController();
   final TextEditingController _youtubeController = TextEditingController();
+  final TextEditingController _linkController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   
   File? _selectedImage;
-  int _selectedInputType = 0; // 0: Text, 1: Image, 2: YouTube
+  int _selectedInputType = 0; // 0: Text, 1: Image, 2: YouTube, 3: Social Links
+  int _remainingCredits = 3;
+  bool _isPremium = false;
 
-  void _generateRecipe() {
+  @override
+  void initState() {
+    super.initState();
+    _loadUsageStats();
+  }
+
+  Future<void> _loadUsageStats() async {
+    final stats = await AILimitService.instance.getUsageStats();
+    setState(() {
+      _remainingCredits = stats['remainingGenerations'] ?? 3;
+      _isPremium = stats['isPremiumUser'] ?? false;
+    });
+  }
+
+  void _generateRecipe() async {
+    // Check if user has credits
+    if (!_isPremium && _remainingCredits <= 0) {
+      _showUpgradeDialog();
+      return;
+    }
+
     // Unfocus keyboard
     FocusScope.of(context).unfocus();
     
@@ -39,7 +72,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
         if (_selectedImage == null) return;
         context.read<AIRecipeBloc>().add(
           AIRecipeGenerateFromImage(
-            imageFile: _selectedImage!,
+            imagePath: _selectedImage!.path,
             additionalPrompt: _promptController.text.isNotEmpty ? _promptController.text : null,
           ),
         );
@@ -50,7 +83,110 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
           AIRecipeGenerateFromYoutube(youtubeUrl: _youtubeController.text),
         );
         break;
+      case 3: // Social Links
+        if (_linkController.text.isEmpty) return;
+        
+        // Show loading state while extracting content
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                ),
+                SizedBox(width: 12),
+                Text('Extracting content from link...'),
+              ],
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+        
+        // Extract content from social media link
+        final content = await SocialMediaService.instance.extractContent(_linkController.text);
+        
+        if (content != null) {
+          final prompt = SocialMediaService.instance.generateRecipePrompt(content);
+          context.read<AIRecipeBloc>().add(
+            AIRecipeGenerateFromText(prompt: prompt),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Could not extract content from the provided link'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+        break;
     }
+
+    // Credits will be handled by the bloc and refreshed in the listener
+  }
+
+  void _showUpgradeDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Icon(Icons.star, color: Colors.amber),
+            SizedBox(width: 8),
+            Text('Upgrade to Premium'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('You\'ve used all your free recipe generations for today!'),
+            SizedBox(height: 16),
+            Text('Premium benefits:', style: TextStyle(fontWeight: FontWeight.bold)),
+            SizedBox(height: 8),
+            _buildBenefitRow('100 AI generations per month'),
+            _buildBenefitRow('Priority recipe generation'),
+            _buildBenefitRow('Advanced customization options'),
+            _buildBenefitRow('No ads'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Maybe Later'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SubscriptionScreen()),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.amber,
+              foregroundColor: Colors.black,
+            ),
+            child: Text('Upgrade Now'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBenefitRow(String text) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(Icons.check, color: Colors.green, size: 16),
+          SizedBox(width: 8),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 14))),
+        ],
+      ),
+    );
   }
 
   Future<void> _pickImage() async {
@@ -66,6 +202,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
   void dispose() {
     _promptController.dispose();
     _youtubeController.dispose();
+    _linkController.dispose();
     super.dispose();
   }
 
@@ -73,7 +210,53 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI Chef'),
+        title: const Text('Recipe Wizard'),
+        actions: [
+          // Credits indicator
+          Container(
+            margin: EdgeInsets.only(right: 16),
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _isPremium ? Colors.amber.withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: _isPremium ? Colors.amber : Colors.blue,
+                width: 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Credits indicator
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: _isPremium ? Colors.amber : Colors.blue,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: 6),
+                Text(
+                  _isPremium ? '∞' : '$_remainingCredits',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: _isPremium ? Colors.amber[800] : Colors.blue[800],
+                  ),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  _isPremium ? 'Premium' : 'Free',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: _isPremium ? Colors.amber[800] : Colors.blue[800],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: BlocConsumer<AIRecipeBloc, AIRecipeState>(
         listener: (context, state) {
@@ -92,11 +275,17 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                 action: SnackBarAction(
                   label: 'Upgrade',
                   onPressed: () {
-                    // TODO: Show paywall
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => SubscriptionScreen()),
+                    );
                   },
                 ),
               ),
             );
+          } else if (state is AIRecipeGenerated) {
+            // Refresh credits display when recipe is generated
+            _loadUsageStats();
           }
         },
         builder: (context, state) {
@@ -108,77 +297,111 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                 // Input Section
                 Card(
                   elevation: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Theme.of(context).cardColor,
+                          Theme.of(context).cardColor.withOpacity(0.8),
+                        ],
+                      ),
+                    ),
+                    child: Stack(
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary),
-                            const SizedBox(width: 8),
-                            Text(
-                              'AI Recipe Generator',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Generate custom recipes using text, images, or YouTube videos',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
+                        // Subtle background orb
+                        Positioned(
+                          top: -50,
+                          right: -50,
+                          child: AnimatedOrb(
+                            size: 150,
+                            primaryColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            secondaryColor: Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+                            backgroundColor: Colors.transparent,
+                            hoverIntensity: 1.0,
+                            rotateOnHover: false,
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        
-                        // Input Type Selector
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey[100],
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
+                        // Content
+                        Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
                             children: [
-                              Expanded(
-                                child: _buildInputTypeButton(0, Icons.text_fields, 'Text', _selectedInputType == 0),
+                              Row(
+                                children: [
+                                  Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Recipe Wizard',
+                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Expanded(
-                                child: _buildInputTypeButton(1, Icons.image, 'Image', _selectedInputType == 1),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Generate custom recipes from text, images, or social media links',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Colors.grey[600],
+                                ),
                               ),
-                              Expanded(
-                                child: _buildInputTypeButton(2, Icons.video_library, 'YouTube', _selectedInputType == 2),
+                              const SizedBox(height: 20),
+                              
+                              // Input Type Selector
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[100],
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildInputTypeButton(0, Icons.text_fields, 'Text', _selectedInputType == 0),
+                                    ),
+                                    Expanded(
+                                      child: _buildInputTypeButton(1, Icons.image, 'Image', _selectedInputType == 1),
+                                    ),
+                                    Expanded(
+                                      child: _buildInputTypeButton(2, Icons.video_library, 'YouTube', _selectedInputType == 2),
+                                    ),
+                                    Expanded(
+                                      child: _buildInputTypeButton(3, Icons.link, 'Social', _selectedInputType == 3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              
+                              // Input Fields
+                              _buildInputField(),
+                              
+                              const SizedBox(height: 20),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 50,
+                                child: ElevatedButton.icon(
+                                  onPressed: state is AIRecipeGenerating ? null : _generateRecipe,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Theme.of(context).colorScheme.primary,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: state is AIRecipeGenerating 
+                                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                    : const Icon(Icons.auto_awesome),
+                                  label: Text(
+                                    state is AIRecipeGenerating ? 'Generating Recipe...' : 'Generate Recipe',
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        
-                        // Input Fields
-                        _buildInputField(),
-                        
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton.icon(
-                            onPressed: state is AIRecipeGenerating ? null : _generateRecipe,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            icon: state is AIRecipeGenerating 
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.auto_awesome),
-                            label: Text(
-                              state is AIRecipeGenerating ? 'Generating Recipe...' : 'Generate Recipe',
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
                           ),
                         ),
                       ],
@@ -188,54 +411,80 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                 
                 const SizedBox(height: 24),
                 
-                // Loading Section
+                // Loading Section with Animated Orb
                 if (state is AIRecipeGenerating) ...[
                   Card(
                     elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
+                    child: Container(
+                      height: 400,
+                      child: Stack(
+                        alignment: Alignment.center,
                         children: [
+                          // Animated Orb Background
+                          Positioned.fill(
+                            child: AnimatedOrb(
+                              size: 300,
+                              primaryColor: Theme.of(context).colorScheme.primary,
+                              secondaryColor: Theme.of(context).colorScheme.secondary,
+                              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                              hoverIntensity: 2.0,
+                              rotateOnHover: true,
+                            ),
+                          ),
+                          // Loading Content Overlay
                           Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(24),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                              shape: BoxShape.circle,
+                              color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            child: CircularProgressIndicator(
-                              color: Theme.of(context).colorScheme.primary,
-                              strokeWidth: 3,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: CircularProgressIndicator(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  'Recipe Wizard is Cooking',
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  state.currentStep ?? 'Analyzing your request and generating the perfect recipe...',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.grey[600],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (state.progress != null) ...[
+                                  const SizedBox(height: 20),
+                                  LinearProgressIndicator(
+                                    value: state.progress,
+                                    backgroundColor: Colors.grey[200],
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Theme.of(context).colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          Text(
-                            'Creating Your Perfect Recipe',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            state.currentStep ?? 'Analyzing your request and generating ingredients...',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          if (state.progress != null) ...[
-                            const SizedBox(height: 20),
-                            LinearProgressIndicator(
-                              value: state.progress,
-                              backgroundColor: Colors.grey[200],
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),
-                  ).animate().fadeIn().pulse(),
+                  ).animate().fadeIn().scale(),
                 ],
                 
                 // Result Section
@@ -255,16 +504,45 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                   ).animate().fadeIn(),
                   const SizedBox(height: 16),
                   RecipeCard(
-                    recipe: state.response.recipe!,
+                    recipe: state.response.recipe!.copyWith(
+                      imageUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800', // Generic food image
+                    ),
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RecipeDetailScreen(recipe: state.response.recipe!),
+                          builder: (context) => RecipeDetailScreen(
+                            recipe: state.response.recipe!.copyWith(
+                              imageUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800',
+                            ),
+                          ),
                         ),
                       );
                     },
                   ).animate().fadeIn().scale(),
+                  const SizedBox(height: 16),
+                  
+                  // Grocery List Widget
+                  if (state.response.groceryList != null && state.response.groceryList!.isNotEmpty)
+                    GroceryListWidget(
+                      ingredients: state.response.groceryList!,
+                      title: 'Shopping List for ${state.response.recipe!.name}',
+                      onAllChecked: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Row(
+                              children: [
+                                Icon(Icons.check_circle, color: Colors.white),
+                                SizedBox(width: 8),
+                                Text('All ingredients checked! Ready to cook! 🍳'),
+                              ],
+                            ),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      },
+                    ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.1, end: 0),
+                  
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -340,6 +618,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
         return TextField(
           controller: _promptController,
           maxLines: 4,
+          enableInteractiveSelection: true,
           decoration: InputDecoration(
             hintText: 'Describe what you want to cook...\nE.g., "A high-protein vegan dinner with avocado and quinoa"',
             border: OutlineInputBorder(
@@ -378,6 +657,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
             TextField(
               controller: _promptController,
               maxLines: 2,
+              enableInteractiveSelection: true,
               decoration: InputDecoration(
                 hintText: 'Optional: Add specific instructions or preferences...',
                 border: OutlineInputBorder(
@@ -392,6 +672,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
       case 2: // YouTube
         return TextField(
           controller: _youtubeController,
+          enableInteractiveSelection: true,
           decoration: InputDecoration(
             hintText: 'Paste YouTube video URL here...\nE.g., https://youtube.com/watch?v=...',
             border: OutlineInputBorder(
@@ -401,6 +682,33 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
             fillColor: Colors.grey[50],
             prefixIcon: const Icon(Icons.link),
           ),
+        );
+      case 3: // Social Links
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _linkController,
+              enableInteractiveSelection: true,
+              decoration: InputDecoration(
+                hintText: 'Paste Instagram, TikTok, or other social media links...\nE.g., https://instagram.com/p/...',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                filled: true,
+                fillColor: Colors.grey[50],
+                prefixIcon: const Icon(Icons.link),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Supported platforms: Instagram, TikTok, Twitter, Facebook',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey[600],
+              ),
+            ),
+          ],
         );
       default:
         return const SizedBox.shrink();

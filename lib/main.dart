@@ -78,9 +78,7 @@ class LetsCookApp extends StatelessWidget {
           create: (context) => GeminiService(),
         ),
         RepositoryProvider<YoutubeService>(
-          create: (context) => YoutubeService(
-            apiKey: Environment.youtubeApiKey,
-          ),
+          create: (context) => YoutubeService.instance,
         ),
         RepositoryProvider<RevenueCatService>.value(
           value: RevenueCatService.instance,

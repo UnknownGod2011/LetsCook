@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../core/blocs/subscription/subscription_bloc.dart';
 import '../../core/blocs/subscription/subscription_event.dart';
 import '../../core/blocs/subscription/subscription_state.dart';
@@ -14,10 +13,103 @@ class SubscriptionScreen extends StatefulWidget {
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
-    context.read<SubscriptionBloc>().add(const SubscriptionLoadRequested());
+    context.read<SubscriptionBloc>().add(SubscriptionCheckStatus());
+  }
+
+  Future<void> _purchaseSubscription(String productId) async {
+    setState(() => _isLoading = true);
+    
+    try {
+      // Get offerings from RevenueCat
+      final offerings = await RevenueCatService.instance.getOfferings();
+      
+      if (offerings?.current != null) {
+        // Find the package for the product
+        final package = offerings!.current!.availablePackages.firstWhere(
+          (p) => p.storeProduct.identifier == productId,
+          orElse: () => offerings.current!.availablePackages.first,
+        );
+        
+        // Purchase the package
+        final result = await RevenueCatService.instance.purchasePackage(package);
+        
+        if (result.success && result.hasProEntitlement) {
+          context.read<SubscriptionBloc>().add(SubscriptionCheckStatus());
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Welcome to LetsCook Pro! 🎉'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          
+          Navigator.pop(context);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result.errorMessage ?? 'Purchase failed'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No subscription plans available'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _restorePurchases() async {
+    setState(() => _isLoading = true);
+    
+    try {
+      final result = await RevenueCatService.instance.restorePurchases();
+      
+      if (result.success && result.hasProEntitlement) {
+        context.read<SubscriptionBloc>().add(SubscriptionCheckStatus());
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Purchases restored successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No purchases to restore'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error restoring purchases: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -25,521 +117,388 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('LetsCook Pro'),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.amber,
+        foregroundColor: Colors.black,
       ),
       body: BlocBuilder<SubscriptionBloc, SubscriptionState>(
         builder: (context, state) {
-          if (state is SubscriptionLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          final isPremium = state is SubscriptionLoaded && state.hasProEntitlement;
           
-          if (state is SubscriptionError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 64,
-                    color: Colors.red[400],
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Current Status
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isPremium ? Colors.amber[50] : Colors.orange[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isPremium ? Colors.amber[200]! : Colors.orange[200]!,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isPremium ? Icons.star : Icons.star_border,
+                        color: isPremium ? Colors.amber[700] : Colors.orange[700],
+                        size: 32,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isPremium ? 'Premium Plan' : 'Free Plan',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isPremium ? Colors.amber[700] : Colors.orange[700],
+                              ),
+                            ),
+                            Text(
+                              isPremium 
+                                ? 'Enjoy unlimited AI recipe generations!'
+                                : 'Upgrade to unlock unlimited AI recipes',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                
+                if (!isPremium) ...[
+                  // Features
+                  Text(
+                    'LetsCook Pro Features',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    'Something went wrong',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  _buildFeatureItem(
+                    context,
+                    Icons.auto_awesome,
+                    '100 AI Generations per Month',
+                    'Generate recipes with advanced AI technology',
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    state.message,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    textAlign: TextAlign.center,
+                  _buildFeatureItem(
+                    context,
+                    Icons.image,
+                    'Image-to-Recipe Conversion',
+                    'Upload food photos and get instant recipes',
+                  ),
+                  _buildFeatureItem(
+                    context,
+                    Icons.video_library,
+                    'YouTube Recipe Extraction',
+                    'Convert YouTube cooking videos to recipes',
+                  ),
+                  _buildFeatureItem(
+                    context,
+                    Icons.link,
+                    'Social Media Integration',
+                    'Extract recipes from Instagram, TikTok posts',
+                  ),
+                  _buildFeatureItem(
+                    context,
+                    Icons.bookmark,
+                    'Unlimited Recipe Saves',
+                    'Save and organize unlimited recipes',
+                  ),
+                  _buildFeatureItem(
+                    context,
+                    Icons.priority_high,
+                    'Priority Generation',
+                    'Faster AI recipe generation with priority queue',
                   ),
                   const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<SubscriptionBloc>().add(const SubscriptionLoadRequested());
+                  
+                  // Subscription Options
+                  Text(
+                    'Choose Your Plan',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Monthly Plan
+                  _buildPlanCard(
+                    context,
+                    'Monthly',
+                    '\$4.99/month',
+                    'Perfect for trying out Pro features',
+                    false,
+                    _isLoading ? null : () => _purchaseSubscription(RevenueCatService.monthlyProductId),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // Yearly Plan
+                  _buildPlanCard(
+                    context,
+                    'Yearly',
+                    '\$39.99/year',
+                    'Save 33% with annual billing',
+                    true,
+                    _isLoading ? null : () => _purchaseSubscription(RevenueCatService.yearlyProductId),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // Lifetime Plan
+                  _buildPlanCard(
+                    context,
+                    'Lifetime',
+                    '\$99.99 once',
+                    'Pay once, use forever',
+                    false,
+                    _isLoading ? null : () => _purchaseSubscription(RevenueCatService.lifetimeProductId),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+                
+                // Management Options
+                Text(
+                  'Account Management',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                
+                _buildManagementItem(
+                  context,
+                  Icons.restore,
+                  'Restore Purchases',
+                  'Restore your previous purchases',
+                  _isLoading ? null : _restorePurchases,
+                ),
+                
+                _buildManagementItem(
+                  context,
+                  Icons.help_outline,
+                  'Help & Support',
+                  'Get help with your subscription',
+                  () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Contact support at support@letscook.app'),
+                      ),
+                    );
+                  },
+                ),
+                
+                if (isPremium) ...[
+                  _buildManagementItem(
+                    context,
+                    Icons.settings,
+                    'Manage Subscription',
+                    'Change or cancel your subscription',
+                    () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Manage your subscription in the App Store or Google Play'),
+                        ),
+                      );
                     },
-                    child: const Text('Try Again'),
                   ),
                 ],
-              ),
-            );
-          }
-          
-          if (state is SubscriptionLoaded) {
-            return _buildSubscriptionContent(context, state);
-          }
-          
-          return const SizedBox.shrink();
+                
+                const SizedBox(height: 24),
+                
+                // Loading indicator
+                if (_isLoading)
+                  Center(
+                    child: Column(
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text('Processing...'),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
         },
       ),
     );
   }
 
-  Widget _buildSubscriptionContent(BuildContext context, SubscriptionLoaded state) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildFeatureItem(BuildContext context, IconData icon, String title, String description) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
         children: [
-          // Current Status Card
-          _buildStatusCard(context, state),
-          const SizedBox(height: 24),
-          
-          // Features Section
-          if (!state.isSubscribed) ...[
-            _buildFeaturesSection(context),
-            const SizedBox(height: 24),
-            
-            // Subscription Options
-            if (state.offerings != null) ...[
-              _buildSubscriptionOptions(context, state.offerings!),
-              const SizedBox(height: 24),
-            ],
-          ],
-          
-          // Management Section
-          _buildManagementSection(context, state),
+          Icon(icon, color: Theme.of(context).primaryColor),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  description,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatusCard(BuildContext context, SubscriptionLoaded state) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+  Widget _buildPlanCard(
+    BuildContext context,
+    String title,
+    String price,
+    String description,
+    bool isRecommended,
+    VoidCallback? onTap,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: isRecommended ? Theme.of(context).primaryColor : Colors.grey[300]!,
+          width: isRecommended ? 2 : 1,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
               children: [
-                Icon(
-                  state.isSubscribed ? Icons.star : Icons.star_border,
-                  color: state.isSubscribed ? Colors.amber : Colors.grey,
-                  size: 32,
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
+                          Text(
+                            title,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (isRecommended) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).primaryColor,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                'RECOMMENDED',
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 4),
                       Text(
-                        state.isSubscribed ? 'LetsCook Pro' : 'LetsCook Free',
+                        price,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        state.isSubscribed 
-                          ? 'You have unlimited access to all features'
-                          : 'Limited to ${RevenueCatService.freeUserAIGenerationsPerDay} AI recipes per day',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        description,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),
                       ),
                     ],
                   ),
                 ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.grey[400],
+                  size: 16,
+                ),
               ],
             ),
-            
-            if (state.isSubscribed && state.subscriptionStatus != null) ...[
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 16),
-              _buildSubscriptionDetails(context, state.subscriptionStatus!),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSubscriptionDetails(BuildContext context, SubscriptionStatus status) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Subscription Details',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        
-        if (status.productIdentifier != null) ...[
-          _buildDetailRow(context, 'Plan', _formatProductName(status.productIdentifier!)),
-        ],
-        
-        if (status.expirationDate != null) ...[
-          _buildDetailRow(
-            context, 
-            status.willRenew ? 'Renews on' : 'Expires on',
-            _formatDate(status.expirationDateTime),
-          ),
-        ] else if (status.isLifetime) ...[
-          _buildDetailRow(context, 'Plan', 'Lifetime Access'),
-        ],
-        
-        _buildDetailRow(
-          context, 
-          'Status', 
-          status.isActive ? 'Active' : 'Inactive',
-          valueColor: status.isActive ? Colors.green : Colors.red,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailRow(BuildContext context, String label, String value, {Color? valueColor}) {
+  Widget _buildManagementItem(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String description,
+    VoidCallback? onTap,
+  ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-              color: valueColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeaturesSection(BuildContext context) {
-    final features = [
-      {
-        'icon': Icons.auto_awesome,
-        'title': 'Unlimited AI Recipes',
-        'description': 'Generate as many AI-powered recipes as you want',
-      },
-      {
-        'icon': Icons.video_library,
-        'title': 'YouTube Recipe Import',
-        'description': 'Convert any cooking video into a step-by-step recipe',
-      },
-      {
-        'icon': Icons.bookmark,
-        'title': 'Advanced Bookmarking',
-        'description': 'Organize your favorite recipes with custom collections',
-      },
-      {
-        'icon': Icons.offline_bolt,
-        'title': 'Offline Access',
-        'description': 'Access your recipes even without internet connection',
-      },
-      {
-        'icon': Icons.analytics,
-        'title': 'Nutrition Insights',
-        'description': 'Detailed nutritional analysis for all your recipes',
-      },
-      {
-        'icon': Icons.support_agent,
-        'title': 'Priority Support',
-        'description': 'Get help faster with priority customer support',
-      },
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Pro Features',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 16),
-        
-        ...features.map((feature) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  feature['icon'] as IconData,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      feature['title'] as String,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      feature['description'] as String,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        )),
-      ],
-    );
-  }
-
-  Widget _buildSubscriptionOptions(BuildContext context, Offerings offerings) {
-    if (offerings.current == null || offerings.current!.availablePackages.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Choose Your Plan',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 16),
-        
-        ...offerings.current!.availablePackages.map((package) => 
-          _buildPackageCard(context, package)
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPackageCard(BuildContext context, Package package) {
-    final isPopular = package.packageType == PackageType.annual;
-    
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Stack(
-        children: [
-          Card(
-            elevation: isPopular ? 4 : 1,
-            child: InkWell(
-              onTap: () => _purchasePackage(package),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          _formatPackageName(package),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Icon(icon, color: Colors.grey[600]),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        Text(
-                          package.storeProduct.priceString,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _getPackageDescription(package),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
                       ),
-                    ),
-                    if (_getPackageSavings(package) != null) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          _getPackageSavings(package)!,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.green[700],
-                            fontWeight: FontWeight.w600,
-                          ),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey[600],
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          
-          if (isPopular)
-            Positioned(
-              top: 0,
-              right: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
-                ),
-                child: Text(
-                  'MOST POPULAR',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.grey[400],
+                  size: 16,
+                ),
+              ],
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildManagementSection(BuildContext context, SubscriptionLoaded state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Manage Subscription',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 16),
-        
-        ListTile(
-          leading: const Icon(Icons.restore),
-          title: const Text('Restore Purchases'),
-          subtitle: const Text('Restore your previous purchases'),
-          onTap: _restorePurchases,
-        ),
-        
-        if (state.isSubscribed) ...[
-          ListTile(
-            leading: const Icon(Icons.settings),
-            title: const Text('Manage Subscription'),
-            subtitle: const Text('Change or cancel your subscription'),
-            onTap: _manageSubscription,
-          ),
-        ],
-        
-        ListTile(
-          leading: const Icon(Icons.help_outline),
-          title: const Text('Help & Support'),
-          subtitle: const Text('Get help with your subscription'),
-          onTap: _showSupport,
-        ),
-      ],
-    );
-  }
-
-  void _purchasePackage(Package package) {
-    context.read<SubscriptionBloc>().add(SubscriptionPurchaseRequested(package: package));
-  }
-
-  void _restorePurchases() {
-    context.read<SubscriptionBloc>().add(const SubscriptionRestoreRequested());
-  }
-
-  void _manageSubscription() {
-    // This would typically open the platform's subscription management
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please manage your subscription through your device settings'),
       ),
     );
-  }
-
-  void _showSupport() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Help & Support'),
-        content: const Text(
-          'For subscription support, please contact us at:\n\nsupport@letscook.app\n\nWe typically respond within 24 hours.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatPackageName(Package package) {
-    switch (package.packageType) {
-      case PackageType.monthly:
-        return 'Monthly';
-      case PackageType.annual:
-        return 'Annual';
-      case PackageType.lifetime:
-        return 'Lifetime';
-      default:
-        return package.storeProduct.title;
-    }
-  }
-
-  String _getPackageDescription(Package package) {
-    switch (package.packageType) {
-      case PackageType.monthly:
-        return 'Billed monthly, cancel anytime';
-      case PackageType.annual:
-        return 'Billed annually, cancel anytime';
-      case PackageType.lifetime:
-        return 'One-time payment, yours forever';
-      default:
-        return package.storeProduct.description;
-    }
-  }
-
-  String? _getPackageSavings(Package package) {
-    switch (package.packageType) {
-      case PackageType.annual:
-        return 'Save 40% vs monthly';
-      case PackageType.lifetime:
-        return 'Best value - no recurring fees';
-      default:
-        return null;
-    }
-  }
-
-  String _formatProductName(String productId) {
-    switch (productId) {
-      case 'monthly':
-        return 'Monthly Pro';
-      case 'yearly':
-        return 'Annual Pro';
-      case 'lifetime':
-        return 'Lifetime Pro';
-      default:
-        return productId;
-    }
-  }
-
-  String _formatDate(DateTime? date) {
-    if (date == null) return 'Unknown';
-    return '${date.day}/${date.month}/${date.year}';
   }
 }

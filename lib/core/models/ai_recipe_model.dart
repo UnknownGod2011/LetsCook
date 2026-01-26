@@ -96,6 +96,7 @@ class AIRecipeResponse extends Equatable {
   final String id;
   final String requestId;
   final Recipe? recipe;
+  final List<String>? groceryList;
   final AIResponseStatus status;
   final String? errorMessage;
   final DateTime createdAt;
@@ -105,6 +106,7 @@ class AIRecipeResponse extends Equatable {
     required this.id,
     required this.requestId,
     this.recipe,
+    this.groceryList,
     required this.status,
     this.errorMessage,
     required this.createdAt,
@@ -115,6 +117,7 @@ class AIRecipeResponse extends Equatable {
     String? id,
     String? requestId,
     Recipe? recipe,
+    List<String>? groceryList,
     AIResponseStatus? status,
     String? errorMessage,
     DateTime? createdAt,
@@ -124,6 +127,7 @@ class AIRecipeResponse extends Equatable {
       id: id ?? this.id,
       requestId: requestId ?? this.requestId,
       recipe: recipe ?? this.recipe,
+      groceryList: groceryList ?? this.groceryList,
       status: status ?? this.status,
       errorMessage: errorMessage ?? this.errorMessage,
       createdAt: createdAt ?? this.createdAt,
@@ -136,6 +140,7 @@ class AIRecipeResponse extends Equatable {
       'id': id,
       'requestId': requestId,
       'recipe': recipe?.toJson(),
+      'groceryList': groceryList,
       'status': status.name,
       'errorMessage': errorMessage,
       'createdAt': createdAt.toIso8601String(),
@@ -148,6 +153,9 @@ class AIRecipeResponse extends Equatable {
       id: json['id'],
       requestId: json['requestId'],
       recipe: json['recipe'] != null ? Recipe.fromJson(json['recipe']) : null,
+      groceryList: json['groceryList'] != null 
+          ? List<String>.from(json['groceryList'])
+          : null,
       status: AIResponseStatus.values.firstWhere(
         (e) => e.name == json['status'],
         orElse: () => AIResponseStatus.pending,
@@ -163,6 +171,7 @@ class AIRecipeResponse extends Equatable {
         id,
         requestId,
         recipe,
+        groceryList,
         status,
         errorMessage,
         createdAt,

@@ -80,6 +80,21 @@ class UserInteractionOperationSuccess extends UserInteractionState {
   List<Object?> get props => [message, type, targetId, updatedSummary];
 }
 
+class UserInteractionShareRequested extends UserInteractionState {
+  final String targetId;
+  final String targetType;
+  final UserInteractionSummary? updatedSummary;
+
+  const UserInteractionShareRequested({
+    required this.targetId,
+    required this.targetType,
+    this.updatedSummary,
+  });
+
+  @override
+  List<Object?> get props => [targetId, targetType, updatedSummary];
+}
+
 class UserInteractionError extends UserInteractionState {
   final String message;
   final String? errorCode;

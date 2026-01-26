@@ -1,3 +1,8 @@
+auth:
+  - signUp:
+  - signIn:
+  - signOut:
+  - getCurrentUser:
 emailIdp:
   - login:
   - startRegistration:
@@ -8,5 +13,11 @@ emailIdp:
   - finishPasswordReset:
 jwtRefresh:
   - refreshAccessToken:
+user:
+  - getCurrentUser:
+  - updateProfile:
+  - updatePreferences:
+  - updateSubscriptionStatus:
+  - deleteAccount:
 greeting:
   - hello:

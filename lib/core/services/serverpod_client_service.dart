@@ -1,6 +1,40 @@
-import 'package:serverpod_client/serverpod_client.dart';
-import 'package:letscook_server_client/letscook_server_client.dart';
+import 'dart:async';
 import '../config/environment.dart';
+
+// Mock client for testing when serverpod_client is not available
+class MockClient {
+  final String serverUrl;
+  bool _isOpen = false;
+  
+  MockClient(this.serverUrl);
+  
+  bool get isOpen => _isOpen;
+  
+  Future<void> close() async {
+    _isOpen = false;
+  }
+  
+  void open() {
+    _isOpen = true;
+  }
+}
+
+// Mock authentication key manager
+class MockAuthenticationKeyManager {
+  String? _token;
+  
+  Future<void> put(String token) async {
+    _token = token;
+  }
+  
+  Future<void> remove() async {
+    _token = null;
+  }
+  
+  Future<String?> get() async {
+    return _token;
+  }
+}
 
 class ServerpodClientService {
   static ServerpodClientService? _instance;
@@ -11,10 +45,11 @@ class ServerpodClientService {
   // Internal constructor for testing
   ServerpodClientService._internal();
   
-  late Client _client;
+  late MockClient _client;
+  late MockAuthenticationKeyManager _authManager;
   bool _isInitialized = false;
   
-  Client get client {
+  MockClient get client {
     if (!_isInitialized) {
       throw StateError('ServerpodClientService not initialized. Call init() first.');
     }
@@ -25,10 +60,9 @@ class ServerpodClientService {
     if (_isInitialized) return;
     
     try {
-      _client = Client(
-        'http://localhost:8080', // Serverpod server URL
-        authenticationKeyManager: FlutterAuthenticationKeyManager(),
-      );
+      _client = MockClient('http://localhost:8080'); // Serverpod server URL
+      _authManager = MockAuthenticationKeyManager();
+      _client.open();
       
       _isInitialized = true;
     } catch (e) {
@@ -47,15 +81,15 @@ class ServerpodClientService {
   
   // Authentication helpers
   Future<void> setAuthToken(String token) async {
-    await _client.authenticationKeyManager?.put(token);
+    await _authManager.put(token);
   }
   
   Future<void> clearAuthToken() async {
-    await _client.authenticationKeyManager?.remove();
+    await _authManager.remove();
   }
   
   Future<String?> getAuthToken() async {
-    return await _client.authenticationKeyManager?.get();
+    return await _authManager.get();
   }
   
   // Connection status

@@ -1,0 +1,7 @@
+class: AuthResponse
+fields:
+  success: bool
+  user: User?
+  accessToken: String?
+  refreshToken: String?
+  error: String?

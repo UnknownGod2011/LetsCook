@@ -1,15 +1,21 @@
 services:
   # Development services
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     ports:
       - "8090:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: letscook_server
       POSTGRES_PASSWORD: "9F35gZZrupj96TiprYRy5qSyAO4dJbQb"
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - letscook_server_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d letscook_server"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:6.2.6
@@ -18,16 +24,22 @@ services:
     command: redis-server --requirepass "E1JQiwT9DHqthsZdc6EoWfmsp42Oz1Mo"
     environment:
       - REDIS_REPLICATION_MODE=master
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   # Test services
   postgres_test:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     ports:
       - "9090:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: letscook_server_test
       POSTGRES_PASSWORD: "sB4QOfG4fLYzPEjPz7AqGDX6NfuJ8XMo"
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - letscook_server_test_data:/var/lib/postgresql/data
 

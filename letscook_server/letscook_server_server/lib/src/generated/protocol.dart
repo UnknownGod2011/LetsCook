@@ -19,24 +19,26 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'ai_recipe_generation.dart' as _i5;
 import 'ai_recipe_request.dart' as _i6;
 import 'ai_request_status.dart' as _i7;
-import 'comment.dart' as _i8;
-import 'community_post.dart' as _i9;
-import 'cooking_step.dart' as _i10;
-import 'difficulty_level.dart' as _i11;
-import 'greetings/greeting.dart' as _i12;
-import 'interaction_summary.dart' as _i13;
-import 'interaction_target_type.dart' as _i14;
-import 'interaction_type.dart' as _i15;
-import 'nutritional_info.dart' as _i16;
-import 'recipe.dart' as _i17;
-import 'recipe_source.dart' as _i18;
-import 'subscription_status.dart' as _i19;
-import 'user.dart' as _i20;
-import 'user_interaction.dart' as _i21;
-import 'user_preferences.dart' as _i22;
+import 'auth_response.dart' as _i8;
+import 'comment.dart' as _i9;
+import 'community_post.dart' as _i10;
+import 'cooking_step.dart' as _i11;
+import 'difficulty_level.dart' as _i12;
+import 'greetings/greeting.dart' as _i13;
+import 'interaction_summary.dart' as _i14;
+import 'interaction_target_type.dart' as _i15;
+import 'interaction_type.dart' as _i16;
+import 'nutritional_info.dart' as _i17;
+import 'recipe.dart' as _i18;
+import 'recipe_source.dart' as _i19;
+import 'subscription_status.dart' as _i20;
+import 'user.dart' as _i21;
+import 'user_interaction.dart' as _i22;
+import 'user_preferences.dart' as _i23;
 export 'ai_recipe_generation.dart';
 export 'ai_recipe_request.dart';
 export 'ai_request_status.dart';
+export 'auth_response.dart';
 export 'comment.dart';
 export 'community_post.dart';
 export 'cooking_step.dart';
@@ -690,50 +692,53 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i7.AIRequestStatus) {
       return _i7.AIRequestStatus.fromJson(data) as T;
     }
-    if (t == _i8.Comment) {
-      return _i8.Comment.fromJson(data) as T;
+    if (t == _i8.AuthResponse) {
+      return _i8.AuthResponse.fromJson(data) as T;
     }
-    if (t == _i9.CommunityPost) {
-      return _i9.CommunityPost.fromJson(data) as T;
+    if (t == _i9.Comment) {
+      return _i9.Comment.fromJson(data) as T;
     }
-    if (t == _i10.CookingStep) {
-      return _i10.CookingStep.fromJson(data) as T;
+    if (t == _i10.CommunityPost) {
+      return _i10.CommunityPost.fromJson(data) as T;
     }
-    if (t == _i11.DifficultyLevel) {
-      return _i11.DifficultyLevel.fromJson(data) as T;
+    if (t == _i11.CookingStep) {
+      return _i11.CookingStep.fromJson(data) as T;
     }
-    if (t == _i12.Greeting) {
-      return _i12.Greeting.fromJson(data) as T;
+    if (t == _i12.DifficultyLevel) {
+      return _i12.DifficultyLevel.fromJson(data) as T;
     }
-    if (t == _i13.InteractionSummary) {
-      return _i13.InteractionSummary.fromJson(data) as T;
+    if (t == _i13.Greeting) {
+      return _i13.Greeting.fromJson(data) as T;
     }
-    if (t == _i14.InteractionTargetType) {
-      return _i14.InteractionTargetType.fromJson(data) as T;
+    if (t == _i14.InteractionSummary) {
+      return _i14.InteractionSummary.fromJson(data) as T;
     }
-    if (t == _i15.InteractionType) {
-      return _i15.InteractionType.fromJson(data) as T;
+    if (t == _i15.InteractionTargetType) {
+      return _i15.InteractionTargetType.fromJson(data) as T;
     }
-    if (t == _i16.NutritionalInfo) {
-      return _i16.NutritionalInfo.fromJson(data) as T;
+    if (t == _i16.InteractionType) {
+      return _i16.InteractionType.fromJson(data) as T;
     }
-    if (t == _i17.Recipe) {
-      return _i17.Recipe.fromJson(data) as T;
+    if (t == _i17.NutritionalInfo) {
+      return _i17.NutritionalInfo.fromJson(data) as T;
     }
-    if (t == _i18.RecipeSource) {
-      return _i18.RecipeSource.fromJson(data) as T;
+    if (t == _i18.Recipe) {
+      return _i18.Recipe.fromJson(data) as T;
     }
-    if (t == _i19.SubscriptionStatus) {
-      return _i19.SubscriptionStatus.fromJson(data) as T;
+    if (t == _i19.RecipeSource) {
+      return _i19.RecipeSource.fromJson(data) as T;
     }
-    if (t == _i20.User) {
-      return _i20.User.fromJson(data) as T;
+    if (t == _i20.SubscriptionStatus) {
+      return _i20.SubscriptionStatus.fromJson(data) as T;
     }
-    if (t == _i21.UserInteraction) {
-      return _i21.UserInteraction.fromJson(data) as T;
+    if (t == _i21.User) {
+      return _i21.User.fromJson(data) as T;
     }
-    if (t == _i22.UserPreferences) {
-      return _i22.UserPreferences.fromJson(data) as T;
+    if (t == _i22.UserInteraction) {
+      return _i22.UserInteraction.fromJson(data) as T;
+    }
+    if (t == _i23.UserPreferences) {
+      return _i23.UserPreferences.fromJson(data) as T;
     }
     if (t == _i1.getType<_i5.AIRecipeGeneration?>()) {
       return (data != null ? _i5.AIRecipeGeneration.fromJson(data) : null) as T;
@@ -744,53 +749,56 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i1.getType<_i7.AIRequestStatus?>()) {
       return (data != null ? _i7.AIRequestStatus.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i8.Comment?>()) {
-      return (data != null ? _i8.Comment.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i8.AuthResponse?>()) {
+      return (data != null ? _i8.AuthResponse.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i9.CommunityPost?>()) {
-      return (data != null ? _i9.CommunityPost.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i9.Comment?>()) {
+      return (data != null ? _i9.Comment.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i10.CookingStep?>()) {
-      return (data != null ? _i10.CookingStep.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i10.CommunityPost?>()) {
+      return (data != null ? _i10.CommunityPost.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i11.DifficultyLevel?>()) {
-      return (data != null ? _i11.DifficultyLevel.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i11.CookingStep?>()) {
+      return (data != null ? _i11.CookingStep.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i12.Greeting?>()) {
-      return (data != null ? _i12.Greeting.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i12.DifficultyLevel?>()) {
+      return (data != null ? _i12.DifficultyLevel.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i13.InteractionSummary?>()) {
-      return (data != null ? _i13.InteractionSummary.fromJson(data) : null)
+    if (t == _i1.getType<_i13.Greeting?>()) {
+      return (data != null ? _i13.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i14.InteractionSummary?>()) {
+      return (data != null ? _i14.InteractionSummary.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i14.InteractionTargetType?>()) {
-      return (data != null ? _i14.InteractionTargetType.fromJson(data) : null)
+    if (t == _i1.getType<_i15.InteractionTargetType?>()) {
+      return (data != null ? _i15.InteractionTargetType.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i15.InteractionType?>()) {
-      return (data != null ? _i15.InteractionType.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i16.InteractionType?>()) {
+      return (data != null ? _i16.InteractionType.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i16.NutritionalInfo?>()) {
-      return (data != null ? _i16.NutritionalInfo.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i17.NutritionalInfo?>()) {
+      return (data != null ? _i17.NutritionalInfo.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i17.Recipe?>()) {
-      return (data != null ? _i17.Recipe.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i18.Recipe?>()) {
+      return (data != null ? _i18.Recipe.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i18.RecipeSource?>()) {
-      return (data != null ? _i18.RecipeSource.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i19.RecipeSource?>()) {
+      return (data != null ? _i19.RecipeSource.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i19.SubscriptionStatus?>()) {
-      return (data != null ? _i19.SubscriptionStatus.fromJson(data) : null)
+    if (t == _i1.getType<_i20.SubscriptionStatus?>()) {
+      return (data != null ? _i20.SubscriptionStatus.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i20.User?>()) {
-      return (data != null ? _i20.User.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i21.User?>()) {
+      return (data != null ? _i21.User.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i21.UserInteraction?>()) {
-      return (data != null ? _i21.UserInteraction.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i22.UserInteraction?>()) {
+      return (data != null ? _i22.UserInteraction.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i22.UserPreferences?>()) {
-      return (data != null ? _i22.UserPreferences.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i23.UserPreferences?>()) {
+      return (data != null ? _i23.UserPreferences.fromJson(data) : null) as T;
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
@@ -801,9 +809,9 @@ class Protocol extends _i1.SerializationManagerServer {
               : null)
           as T;
     }
-    if (t == List<_i10.CookingStep>) {
+    if (t == List<_i11.CookingStep>) {
       return (data as List)
-              .map((e) => deserialize<_i10.CookingStep>(e))
+              .map((e) => deserialize<_i11.CookingStep>(e))
               .toList()
           as T;
     }
@@ -839,21 +847,22 @@ class Protocol extends _i1.SerializationManagerServer {
       _i5.AIRecipeGeneration => 'AIRecipeGeneration',
       _i6.AIRecipeRequest => 'AIRecipeRequest',
       _i7.AIRequestStatus => 'AIRequestStatus',
-      _i8.Comment => 'Comment',
-      _i9.CommunityPost => 'CommunityPost',
-      _i10.CookingStep => 'CookingStep',
-      _i11.DifficultyLevel => 'DifficultyLevel',
-      _i12.Greeting => 'Greeting',
-      _i13.InteractionSummary => 'InteractionSummary',
-      _i14.InteractionTargetType => 'InteractionTargetType',
-      _i15.InteractionType => 'InteractionType',
-      _i16.NutritionalInfo => 'NutritionalInfo',
-      _i17.Recipe => 'Recipe',
-      _i18.RecipeSource => 'RecipeSource',
-      _i19.SubscriptionStatus => 'SubscriptionStatus',
-      _i20.User => 'User',
-      _i21.UserInteraction => 'UserInteraction',
-      _i22.UserPreferences => 'UserPreferences',
+      _i8.AuthResponse => 'AuthResponse',
+      _i9.Comment => 'Comment',
+      _i10.CommunityPost => 'CommunityPost',
+      _i11.CookingStep => 'CookingStep',
+      _i12.DifficultyLevel => 'DifficultyLevel',
+      _i13.Greeting => 'Greeting',
+      _i14.InteractionSummary => 'InteractionSummary',
+      _i15.InteractionTargetType => 'InteractionTargetType',
+      _i16.InteractionType => 'InteractionType',
+      _i17.NutritionalInfo => 'NutritionalInfo',
+      _i18.Recipe => 'Recipe',
+      _i19.RecipeSource => 'RecipeSource',
+      _i20.SubscriptionStatus => 'SubscriptionStatus',
+      _i21.User => 'User',
+      _i22.UserInteraction => 'UserInteraction',
+      _i23.UserPreferences => 'UserPreferences',
       _ => null,
     };
   }
@@ -877,35 +886,37 @@ class Protocol extends _i1.SerializationManagerServer {
         return 'AIRecipeRequest';
       case _i7.AIRequestStatus():
         return 'AIRequestStatus';
-      case _i8.Comment():
+      case _i8.AuthResponse():
+        return 'AuthResponse';
+      case _i9.Comment():
         return 'Comment';
-      case _i9.CommunityPost():
+      case _i10.CommunityPost():
         return 'CommunityPost';
-      case _i10.CookingStep():
+      case _i11.CookingStep():
         return 'CookingStep';
-      case _i11.DifficultyLevel():
+      case _i12.DifficultyLevel():
         return 'DifficultyLevel';
-      case _i12.Greeting():
+      case _i13.Greeting():
         return 'Greeting';
-      case _i13.InteractionSummary():
+      case _i14.InteractionSummary():
         return 'InteractionSummary';
-      case _i14.InteractionTargetType():
+      case _i15.InteractionTargetType():
         return 'InteractionTargetType';
-      case _i15.InteractionType():
+      case _i16.InteractionType():
         return 'InteractionType';
-      case _i16.NutritionalInfo():
+      case _i17.NutritionalInfo():
         return 'NutritionalInfo';
-      case _i17.Recipe():
+      case _i18.Recipe():
         return 'Recipe';
-      case _i18.RecipeSource():
+      case _i19.RecipeSource():
         return 'RecipeSource';
-      case _i19.SubscriptionStatus():
+      case _i20.SubscriptionStatus():
         return 'SubscriptionStatus';
-      case _i20.User():
+      case _i21.User():
         return 'User';
-      case _i21.UserInteraction():
+      case _i22.UserInteraction():
         return 'UserInteraction';
-      case _i22.UserPreferences():
+      case _i23.UserPreferences():
         return 'UserPreferences';
     }
     className = _i2.Protocol().getClassNameForObject(data);
@@ -938,50 +949,53 @@ class Protocol extends _i1.SerializationManagerServer {
     if (dataClassName == 'AIRequestStatus') {
       return deserialize<_i7.AIRequestStatus>(data['data']);
     }
+    if (dataClassName == 'AuthResponse') {
+      return deserialize<_i8.AuthResponse>(data['data']);
+    }
     if (dataClassName == 'Comment') {
-      return deserialize<_i8.Comment>(data['data']);
+      return deserialize<_i9.Comment>(data['data']);
     }
     if (dataClassName == 'CommunityPost') {
-      return deserialize<_i9.CommunityPost>(data['data']);
+      return deserialize<_i10.CommunityPost>(data['data']);
     }
     if (dataClassName == 'CookingStep') {
-      return deserialize<_i10.CookingStep>(data['data']);
+      return deserialize<_i11.CookingStep>(data['data']);
     }
     if (dataClassName == 'DifficultyLevel') {
-      return deserialize<_i11.DifficultyLevel>(data['data']);
+      return deserialize<_i12.DifficultyLevel>(data['data']);
     }
     if (dataClassName == 'Greeting') {
-      return deserialize<_i12.Greeting>(data['data']);
+      return deserialize<_i13.Greeting>(data['data']);
     }
     if (dataClassName == 'InteractionSummary') {
-      return deserialize<_i13.InteractionSummary>(data['data']);
+      return deserialize<_i14.InteractionSummary>(data['data']);
     }
     if (dataClassName == 'InteractionTargetType') {
-      return deserialize<_i14.InteractionTargetType>(data['data']);
+      return deserialize<_i15.InteractionTargetType>(data['data']);
     }
     if (dataClassName == 'InteractionType') {
-      return deserialize<_i15.InteractionType>(data['data']);
+      return deserialize<_i16.InteractionType>(data['data']);
     }
     if (dataClassName == 'NutritionalInfo') {
-      return deserialize<_i16.NutritionalInfo>(data['data']);
+      return deserialize<_i17.NutritionalInfo>(data['data']);
     }
     if (dataClassName == 'Recipe') {
-      return deserialize<_i17.Recipe>(data['data']);
+      return deserialize<_i18.Recipe>(data['data']);
     }
     if (dataClassName == 'RecipeSource') {
-      return deserialize<_i18.RecipeSource>(data['data']);
+      return deserialize<_i19.RecipeSource>(data['data']);
     }
     if (dataClassName == 'SubscriptionStatus') {
-      return deserialize<_i19.SubscriptionStatus>(data['data']);
+      return deserialize<_i20.SubscriptionStatus>(data['data']);
     }
     if (dataClassName == 'User') {
-      return deserialize<_i20.User>(data['data']);
+      return deserialize<_i21.User>(data['data']);
     }
     if (dataClassName == 'UserInteraction') {
-      return deserialize<_i21.UserInteraction>(data['data']);
+      return deserialize<_i22.UserInteraction>(data['data']);
     }
     if (dataClassName == 'UserPreferences') {
-      return deserialize<_i22.UserPreferences>(data['data']);
+      return deserialize<_i23.UserPreferences>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -1021,16 +1035,16 @@ class Protocol extends _i1.SerializationManagerServer {
     switch (t) {
       case _i6.AIRecipeRequest:
         return _i6.AIRecipeRequest.t;
-      case _i8.Comment:
-        return _i8.Comment.t;
-      case _i9.CommunityPost:
-        return _i9.CommunityPost.t;
-      case _i17.Recipe:
-        return _i17.Recipe.t;
-      case _i20.User:
-        return _i20.User.t;
-      case _i21.UserInteraction:
-        return _i21.UserInteraction.t;
+      case _i9.Comment:
+        return _i9.Comment.t;
+      case _i10.CommunityPost:
+        return _i10.CommunityPost.t;
+      case _i18.Recipe:
+        return _i18.Recipe.t;
+      case _i21.User:
+        return _i21.User.t;
+      case _i22.UserInteraction:
+        return _i22.UserInteraction.t;
     }
     return null;
   }

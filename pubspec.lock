@@ -616,13 +616,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
-  letscook_server_client:
-    dependency: "direct main"
-    description:
-      path: "letscook_server/letscook_server_client"
-      relative: true
-    source: path
-    version: "0.0.0"
   lints:
     dependency: transitive
     description:
@@ -871,22 +864,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.28.0"
-  serverpod_auth_core_client:
-    dependency: transitive
-    description:
-      name: serverpod_auth_core_client
-      sha256: "88cbbcdea6f4b2b634a66ee52855817f850903c365e2fee4c3fee74ed0d53eac"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.2.3"
-  serverpod_auth_idp_client:
-    dependency: transitive
-    description:
-      name: serverpod_auth_idp_client
-      sha256: "50e65f6b8374403c5717cc4a96bdc4246b3c18b448ba68b61d43ccfaeefec0b6"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.2.3"
   serverpod_client:
     dependency: "direct main"
     description:

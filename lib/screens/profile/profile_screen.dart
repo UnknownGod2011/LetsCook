@@ -10,10 +10,14 @@ import '../../core/blocs/authentication/authentication_bloc.dart';
 import '../../core/blocs/authentication/authentication_event.dart';
 import '../../core/blocs/authentication/authentication_state.dart';
 import '../../core/models/user_interaction_model.dart';
+import '../../core/models/recipe_model.dart';
 import '../../data/dummy_data.dart';
 import '../../widgets/community_post_card.dart';
 import '../../widgets/paywall_widget.dart';
+import '../../widgets/recipe_card.dart';
+import '../../widgets/animated_header.dart';
 import '../recipe/recipe_detail_screen.dart';
+import 'subscription_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -40,24 +44,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
   void dispose() {
     _tabController.dispose();
     super.dispose();
-  }
-
-  void _onLike(String postId) {
-    context.read<UserInteractionBloc>().add(
-      UserInteractionToggleLike(
-        targetId: postId,
-        targetType: 'post',
-      ),
-    );
-  }
-
-  void _onSave(String postId) {
-    context.read<UserInteractionBloc>().add(
-      UserInteractionToggleSave(
-        targetId: postId,
-        targetType: 'post',
-      ),
-    );
   }
 
   void _showPaywall() {
@@ -95,23 +81,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Profile'),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () {
-              // TODO: Navigate to settings screen
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Settings coming soon!'),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
       body: BlocListener<UserInteractionBloc, UserInteractionState>(
         listener: (context, state) {
           if (state is UserInteractionError) {
@@ -125,34 +94,54 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
         },
         child: Column(
           children: [
-            // Profile Header
-            _buildProfileHeader(),
-            
-            // Subscription Status
-            _buildSubscriptionStatus(),
-            
-            // Stats
-            _buildStats(),
-            
-            // Tabs
-            TabBar(
-              controller: _tabController,
-              tabs: const [
-                Tab(text: 'Saved'),
-                Tab(text: 'Liked'),
-                Tab(text: 'My Posts'),
-              ],
+            // Animated Header
+            BlocBuilder<AuthenticationBloc, AuthenticationState>(
+              builder: (context, authState) {
+                String userName = 'User';
+                
+                if (authState is AuthenticationAuthenticated) {
+                  userName = authState.user.name;
+                }
+                
+                return AnimatedHeader(
+                  title: 'My Profile',
+                  subtitle: 'Welcome back, $userName!',
+                  icon: Icons.person,
+                  height: 100, // Slim header
+                  gradientColors: [
+                    Colors.purple[400]!,
+                    Colors.purple[600]!,
+                  ],
+                );
+              },
             ),
             
-            // Tab Content
+            // Profile Content
             Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildSavedTab(),
-                  _buildLikedTab(),
-                  _buildMyPostsTab(),
-                ],
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    
+                    // Profile Avatar and Info
+                    _buildProfileInfo(),
+                    
+                    const SizedBox(height: 20),
+                    
+                    // Subscription Status
+                    _buildSubscriptionStatus(),
+                    
+                    const SizedBox(height: 20),
+                    
+                    // Profile Options
+                    _buildProfileOptions(),
+                    
+                    const SizedBox(height: 20),
+                    
+                    // Recent Activity Section
+                    _buildRecentActivity(),
+                  ],
+                ),
               ),
             ),
           ],
@@ -161,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
     );
   }
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileInfo() {
     return BlocBuilder<AuthenticationBloc, AuthenticationState>(
       builder: (context, authState) {
         String userName = 'User';
@@ -173,16 +162,16 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
         }
         
         return Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
               CircleAvatar(
                 radius: 50,
-                backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                backgroundColor: Colors.purple[100],
                 child: Icon(
                   Icons.person,
                   size: 50,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Colors.purple[600],
                 ),
               ).animate().scale(delay: 100.ms),
               const SizedBox(height: 16),
@@ -207,16 +196,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
                   color: Colors.grey[600],
                 ),
               ).animate().fadeIn(delay: 300.ms),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: _signOut,
-                icon: const Icon(Icons.logout),
-                label: const Text('Sign Out'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[50],
-                  foregroundColor: Colors.red[700],
-                ),
-              ).animate().fadeIn(delay: 400.ms),
             ],
           ),
         );
@@ -227,271 +206,435 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
   Widget _buildSubscriptionStatus() {
     return BlocBuilder<SubscriptionBloc, SubscriptionState>(
       builder: (context, state) {
+        bool hasProEntitlement = false;
+        String subscriptionType = 'Free Plan';
+        String subscriptionDescription = 'Limited AI recipes per day';
+        
         if (state is SubscriptionLoaded) {
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: state.hasProEntitlement ? Colors.green[50] : Colors.orange[50],
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: state.hasProEntitlement ? Colors.green[200]! : Colors.orange[200]!,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  state.hasProEntitlement ? Icons.star : Icons.star_border,
-                  color: state.hasProEntitlement ? Colors.green[700] : Colors.orange[700],
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.hasProEntitlement ? 'LetsCook Pro' : 'Free Plan',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: state.hasProEntitlement ? Colors.green[700] : Colors.orange[700],
-                        ),
-                      ),
-                      Text(
-                        state.hasProEntitlement 
-                            ? 'Unlimited AI recipes & premium features'
-                            : 'Limited AI recipes per day',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                if (!state.hasProEntitlement)
-                  TextButton(
-                    onPressed: _showPaywall,
-                    child: const Text('Upgrade'),
-                  ),
-              ],
-            ),
-          ).animate().fadeIn(delay: 500.ms);
+          hasProEntitlement = state.hasProEntitlement;
+          if (hasProEntitlement) {
+            // Determine subscription type based on product identifier
+            if (state.customerInfo?.entitlements.active.isNotEmpty == true) {
+              final activeEntitlement = state.customerInfo!.entitlements.active.values.first;
+              final productId = activeEntitlement.productIdentifier;
+              
+              if (productId.contains('monthly')) {
+                subscriptionType = 'LetsCook Pro Monthly';
+                subscriptionDescription = 'Unlimited AI recipes & premium features';
+              } else if (productId.contains('yearly')) {
+                subscriptionType = 'LetsCook Pro Yearly';
+                subscriptionDescription = 'Unlimited AI recipes & premium features';
+              } else if (productId.contains('lifetime')) {
+                subscriptionType = 'LetsCook Pro Lifetime';
+                subscriptionDescription = 'Unlimited AI recipes & premium features forever';
+              } else {
+                subscriptionType = 'LetsCook Pro';
+                subscriptionDescription = 'Unlimited AI recipes & premium features';
+              }
+            }
+          }
         }
-        return const SizedBox.shrink();
-      },
-    );
-  }
-
-  Widget _buildStats() {
-    return BlocBuilder<UserInteractionBloc, UserInteractionState>(
-      builder: (context, state) {
-        int savedCount = 0;
-        int likedCount = 0;
-        int myPostsCount = 0;
-
-        if (state is UserInteractionLoaded) {
-          // Count saved and liked items from user history
-          savedCount = state.userHistory.where((h) => h.type == InteractionType.save).length;
-          likedCount = state.userHistory.where((h) => h.type == InteractionType.like).length;
-          // For demo purposes, use a fixed number for posts
-          myPostsCount = 3;
-        }
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: hasProEntitlement 
+                  ? [Colors.amber[100]!, Colors.amber[50]!]
+                  : [Colors.blue[100]!, Colors.blue[50]!],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: hasProEntitlement ? Colors.amber[200]! : Colors.blue[200]!,
+            ),
+          ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildStat(context, 'My Posts', myPostsCount.toString()),
-              _buildStat(context, 'Saved', savedCount.toString()),
-              _buildStat(context, 'Liked', likedCount.toString()),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: hasProEntitlement ? Colors.amber[200] : Colors.blue[200],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  hasProEntitlement ? Icons.star : Icons.star_border,
+                  color: hasProEntitlement ? Colors.amber[800] : Colors.blue[800],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subscriptionType,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: hasProEntitlement ? Colors.amber[800] : Colors.blue[800],
+                      ),
+                    ),
+                    Text(
+                      subscriptionDescription,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SubscriptionScreen()),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: hasProEntitlement ? Colors.amber[600] : Colors.blue[600],
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(hasProEntitlement ? 'Manage' : 'Upgrade'),
+              ),
             ],
           ),
-        ).animate().fadeIn(delay: 600.ms);
+        ).animate().fadeIn(delay: 400.ms);
       },
     );
   }
 
-  Widget _buildStat(BuildContext context, String label, String value) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).primaryColor,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Colors.grey[600],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSavedTab() {
-    return BlocBuilder<UserInteractionBloc, UserInteractionState>(
-      builder: (context, state) {
-        if (state is UserInteractionLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Get saved posts from dummy data (in real app, this would come from the repository)
-        final savedPosts = DummyData.communityPosts.where((post) => post.isSaved).toList();
-
-        if (savedPosts.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.bookmark_border,
-                  size: 64,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'No saved recipes yet',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Save recipes you love to find them here',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          );
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: savedPosts.length,
-          itemBuilder: (context, index) {
-            final post = savedPosts[index];
-            return CommunityPostCard(
-              post: post,
-              onLike: () => _onLike(post.id),
-              onSave: () => _onSave(post.id),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => RecipeDetailScreen(recipe: post.recipe),
-                  ),
-                );
-              },
-            ).animate().fadeIn(delay: Duration(milliseconds: index * 100));
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildLikedTab() {
-    return BlocBuilder<UserInteractionBloc, UserInteractionState>(
-      builder: (context, state) {
-        if (state is UserInteractionLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Get liked posts from dummy data (in real app, this would come from the repository)
-        final likedPosts = DummyData.communityPosts.where((post) => post.isLiked).toList();
-
-        if (likedPosts.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.favorite_border,
-                  size: 64,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'No liked posts yet',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Like posts to show your appreciation',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          );
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: likedPosts.length,
-          itemBuilder: (context, index) {
-            final post = likedPosts[index];
-            return CommunityPostCard(
-              post: post,
-              onLike: () => _onLike(post.id),
-              onSave: () => _onSave(post.id),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => RecipeDetailScreen(recipe: post.recipe),
-                  ),
-                );
-              },
-            ).animate().fadeIn(delay: Duration(milliseconds: index * 100));
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildMyPostsTab() {
-    return Center(
+  Widget _buildProfileOptions() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.add_circle_outline,
-            size: 64,
-            color: Colors.grey[400],
+          // Favorites Section - Show liked recipes
+          BlocBuilder<UserInteractionBloc, UserInteractionState>(
+            builder: (context, state) {
+              List<String> likedRecipeIds = [];
+              if (state is UserInteractionLoaded) {
+                likedRecipeIds = state.userHistory
+                    .where((h) => h.type == InteractionType.like)
+                    .map((h) => h.targetId)
+                    .toList();
+              }
+              
+              return _buildProfileOption(
+                icon: Icons.favorite,
+                title: 'Favorites',
+                subtitle: '${likedRecipeIds.length} liked recipes',
+                color: Colors.red,
+                onTap: () => _showFavorites(likedRecipeIds),
+              ).animate(delay: 500.ms).slideX(begin: -0.3, end: 0).fadeIn();
+            },
           ),
-          const SizedBox(height: 16),
-          Text(
-            'No posts yet',
-            style: Theme.of(context).textTheme.titleMedium,
+          
+          // Saved Section - Show saved recipes
+          BlocBuilder<UserInteractionBloc, UserInteractionState>(
+            builder: (context, state) {
+              List<String> savedRecipeIds = [];
+              if (state is UserInteractionLoaded) {
+                savedRecipeIds = state.userHistory
+                    .where((h) => h.type == InteractionType.save)
+                    .map((h) => h.targetId)
+                    .toList();
+              }
+              
+              return _buildProfileOption(
+                icon: Icons.bookmark,
+                title: 'Saved Recipes',
+                subtitle: '${savedRecipeIds.length} saved recipes',
+                color: Colors.blue,
+                onTap: () => _showSavedRecipes(savedRecipeIds),
+              ).animate(delay: 550.ms).slideX(begin: -0.3, end: 0).fadeIn();
+            },
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Share your cooking creations with the community',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.grey[600],
+          
+          _buildProfileOption(
+            icon: Icons.collections_bookmark,
+            title: 'Recipe Collections',
+            subtitle: 'Organize your recipes',
+            onTap: () => _showComingSoon('Recipe Collections'),
+          ).animate(delay: 600.ms).slideX(begin: -0.3, end: 0).fadeIn(),
+          
+          _buildProfileOption(
+            icon: Icons.notifications,
+            title: 'Notifications',
+            subtitle: 'Manage notifications',
+            onTap: () => _showComingSoon('Notifications'),
+          ).animate(delay: 650.ms).slideX(begin: -0.3, end: 0).fadeIn(),
+          
+          _buildProfileOption(
+            icon: Icons.settings,
+            title: 'Settings',
+            subtitle: 'App preferences',
+            onTap: () => _showComingSoon('Settings'),
+          ).animate(delay: 700.ms).slideX(begin: -0.3, end: 0).fadeIn(),
+          
+          _buildProfileOption(
+            icon: Icons.delete_outline,
+            title: 'Clear All Data',
+            subtitle: 'Delete all recipes and lists',
+            color: Colors.red,
+            onTap: () => _showClearDataDialog(),
+          ).animate(delay: 750.ms).slideX(begin: -0.3, end: 0).fadeIn(),
+          
+          const SizedBox(height: 20),
+          
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _signOut,
+              icon: const Icon(Icons.logout),
+              label: const Text('Sign Out'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red[50],
+                foregroundColor: Colors.red[700],
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
             ),
-            textAlign: TextAlign.center,
+          ).animate(delay: 800.ms).fadeIn(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final optionColor = color ?? Colors.grey[600];
+    
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: (color ?? Colors.grey[600])!.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
           ),
+          child: Icon(icon, color: optionColor, size: 20),
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: optionColor,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Widget _buildRecentActivity() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Recent Activity',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ).animate(delay: 800.ms).fadeIn(),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
+          
+          // Recent activity items would go here
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey[200]!),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.history, size: 48, color: Colors.grey[400]),
+                const SizedBox(height: 12),
+                Text(
+                  'No recent activity',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Your cooking activity will appear here',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ).animate(delay: 850.ms).fadeIn(),
+          
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+
+  void _showFavorites(List<String> likedRecipeIds) {
+    // Get liked recipes from dummy data
+    final likedRecipes = DummyData.recipes.where((recipe) => 
+        likedRecipeIds.contains(recipe.id)).toList();
+    
+    // Also check community posts for liked recipes
+    final likedCommunityRecipes = DummyData.communityPosts
+        .where((post) => likedRecipeIds.contains(post.id))
+        .map((post) => post.recipe)
+        .toList();
+    
+    final allLikedRecipes = [...likedRecipes, ...likedCommunityRecipes];
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => _RecipeListScreen(
+          title: 'Favorites',
+          recipes: allLikedRecipes,
+          emptyMessage: 'No favorite recipes yet.\nLike some recipes to see them here!',
+        ),
+      ),
+    );
+  }
+
+  void _showSavedRecipes(List<String> savedRecipeIds) {
+    // Get saved recipes from dummy data
+    final savedRecipes = DummyData.recipes.where((recipe) => 
+        savedRecipeIds.contains(recipe.id)).toList();
+    
+    // Also check community posts for saved recipes
+    final savedCommunityRecipes = DummyData.communityPosts
+        .where((post) => savedRecipeIds.contains(post.id))
+        .map((post) => post.recipe)
+        .toList();
+    
+    final allSavedRecipes = [...savedRecipes, ...savedCommunityRecipes];
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => _RecipeListScreen(
+          title: 'Saved Recipes',
+          recipes: allSavedRecipes,
+          emptyMessage: 'No saved recipes yet.\nSave some recipes to see them here!',
+        ),
+      ),
+    );
+  }
+
+  void _showComingSoon(String feature) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$feature coming soon!'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showClearDataDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear All Data'),
+        content: const Text(
+          'This will permanently delete all your saved recipes, lists, and preferences. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
             onPressed: () {
-              // TODO: Navigate to create post screen
+              Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Create post feature coming soon!'),
+                  content: Text('Clear data feature coming soon!'),
+                  backgroundColor: Colors.orange,
                 ),
               );
             },
-            icon: const Icon(Icons.add),
-            label: const Text('Create Post'),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Clear Data'),
           ),
         ],
       ),
+    );
+  }
+
+
+}
+
+class _RecipeListScreen extends StatelessWidget {
+  final String title;
+  final List<Recipe> recipes;
+  final String emptyMessage;
+
+  const _RecipeListScreen({
+    required this.title,
+    required this.recipes,
+    required this.emptyMessage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        elevation: 0,
+      ),
+      body: recipes.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    title == 'Favorites' ? Icons.favorite_border : Icons.bookmark_border,
+                    size: 64,
+                    color: Colors.grey[400],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    emptyMessage,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: recipes.length,
+              itemBuilder: (context, index) {
+                final recipe = recipes[index];
+                return RecipeCard(
+                  recipe: recipe,
+                  heroTagSuffix: title.toLowerCase(),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RecipeDetailScreen(recipe: recipe),
+                      ),
+                    );
+                  },
+                ).animate().fadeIn(delay: Duration(milliseconds: index * 100));
+              },
+            ),
     );
   }
 }

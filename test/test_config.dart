@@ -48,7 +48,13 @@ class TestConfig {
     'user_interactions': 100,
     'ai_generation': 50, // Fewer iterations for AI tests due to complexity
     'cross_tab_sync': 150, // More iterations for critical sync functionality
+    'integration_validation': 100, // Integration test iterations
   };
+  
+  /// Integration test configuration
+  static const Duration integrationTestTimeout = Duration(minutes: 5);
+  static const bool enableRealBackendTesting = true;
+  static const bool cleanupTestDataAfterRun = true;
   
   /// Test environment setup
   static void setupTestEnvironment() {
@@ -80,6 +86,8 @@ class TestTags {
   static const String subscription = 'subscription';
   static const String ui = 'ui';
   static const String performance = 'performance';
+  static const String backend = 'backend';
+  static const String validation = 'validation';
 }
 
 /// Test groups for property-based testing
@@ -91,4 +99,7 @@ class PropertyTestGroups {
   static const String crossTabSync = 'Cross-Tab Synchronization Properties';
   static const String uiConsistency = 'UI Consistency Properties';
   static const String dataIntegrity = 'Data Integrity Properties';
+  static const String backendIntegration = 'Backend Integration Properties';
+  static const String subscriptionManagement = 'Subscription Management Properties';
+  static const String communityFeatures = 'Community Features Properties';
 }

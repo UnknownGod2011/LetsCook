@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/models/recipe_model.dart';
+import '../core/blocs/user_interaction/user_interaction_bloc.dart';
+import '../core/blocs/user_interaction/user_interaction_event.dart';
+import '../core/blocs/user_interaction/user_interaction_state.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
+  final bool showInteractionButtons;
+  final String? heroTagSuffix;
 
   const RecipeCard({
     super.key,
     required this.recipe,
     required this.onTap,
+    this.showInteractionButtons = true,
+    this.heroTagSuffix,
   });
 
   @override
@@ -36,7 +44,7 @@ class RecipeCard extends StatelessWidget {
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               child: Hero(
-                tag: 'recipe_${recipe.id}',
+                tag: 'recipe_${recipe.id}_${heroTagSuffix ?? 'default'}',
                 child: CachedNetworkImage(
                   imageUrl: recipe.imageUrl,
                   height: 200,
@@ -128,6 +136,78 @@ class RecipeCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  
+                  // Interaction buttons
+                  if (showInteractionButtons) ...[
+                    const SizedBox(height: 12),
+                    BlocBuilder<UserInteractionBloc, UserInteractionState>(
+                      builder: (context, state) {
+                        bool isLiked = false;
+                        bool isSaved = false;
+                        
+                        if (state is UserInteractionLoaded) {
+                          final summary = state.getSummary(recipe.id);
+                          if (summary != null) {
+                            isLiked = summary.isLikedByUser;
+                            isSaved = summary.isSavedByUser;
+                          }
+                        }
+                        
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  IconButton(
+                                    icon: Icon(
+                                      isLiked ? Icons.favorite : Icons.favorite_border,
+                                      color: isLiked ? Colors.red : Colors.grey[600],
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      context.read<UserInteractionBloc>().add(
+                                        UserInteractionToggleLike(
+                                          targetId: recipe.id,
+                                          targetType: 'recipe',
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: Icon(
+                                      isSaved ? Icons.bookmark : Icons.bookmark_border,
+                                      color: isSaved ? Theme.of(context).primaryColor : Colors.grey[600],
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      context.read<UserInteractionBloc>().add(
+                                        UserInteractionToggleSave(
+                                          targetId: recipe.id,
+                                          targetType: 'recipe',
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: Icon(Icons.share_outlined, color: Colors.grey[600], size: 20),
+                                    onPressed: () {
+                                      context.read<UserInteractionBloc>().add(
+                                        UserInteractionShare(
+                                          targetId: recipe.id,
+                                          targetType: 'recipe',
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),

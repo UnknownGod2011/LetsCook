@@ -5,6 +5,7 @@ import '../../core/blocs/recipe/recipe_bloc.dart';
 import '../../core/blocs/recipe/recipe_event.dart';
 import '../../core/blocs/recipe/recipe_state.dart';
 import '../../core/models/recipe_model.dart';
+import '../../data/dummy_data.dart';
 
 class CreateRecipePostScreen extends StatefulWidget {
   const CreateRecipePostScreen({super.key});
@@ -146,7 +147,7 @@ class _CreateRecipePostScreenState extends State<CreateRecipePostScreen> {
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         description: _descriptionController.text.trim(),
-        imageUrl: _selectedImagePath ?? 'https://via.placeholder.com/300x200',
+        imageUrl: _selectedImagePath ?? 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800',
         ingredients: ingredients,
         steps: steps,
         nutritionalInfo: const NutritionalInfo(
@@ -167,11 +168,29 @@ class _CreateRecipePostScreenState extends State<CreateRecipePostScreen> {
         rating: 0.0,
         createdAt: DateTime.now(),
         source: RecipeSource.community,
-        authorName: 'Current User', // Will be replaced with actual user name
+        authorName: 'By You', // Show "By You" for user-created recipes
       );
 
-      // Submit recipe
+      // Create community post from recipe
+      final communityPost = DummyData.createCommunityPostFromRecipe(
+        recipe,
+        caption: 'Just created this amazing recipe! Hope you enjoy it 😊',
+      );
+
+      // Add to community posts
+      DummyData.addCommunityPost(communityPost);
+
+      // Submit recipe to bloc (for any additional processing)
       context.read<RecipeBloc>().add(RecipeCreated(recipe: recipe));
+
+      // Show success message and return
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Recipe published successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.of(context).pop(true); // Return true to indicate success
     }
   }
 
@@ -180,38 +199,7 @@ class _CreateRecipePostScreenState extends State<CreateRecipePostScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Recipe'),
-        actions: [
-          BlocConsumer<RecipeBloc, RecipeState>(
-            listener: (context, state) {
-              if (state is RecipeOperationSuccess) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
-                Navigator.of(context).pop(true); // Return true to indicate success
-              } else if (state is RecipeError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(state.message),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            },
-            builder: (context, state) {
-              final isLoading = state is RecipeLoading;
-              return TextButton(
-                onPressed: isLoading ? null : _submitRecipe,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Post'),
-              );
-            },
-          ),
-        ],
+        elevation: 0,
       ),
       body: Form(
         key: _formKey,
@@ -502,6 +490,33 @@ class _CreateRecipePostScreenState extends State<CreateRecipePostScreen> {
               onPressed: _addStepField,
               icon: const Icon(Icons.add),
               label: const Text('Add Step'),
+            ),
+            
+            const SizedBox(height: 32),
+            
+            // Publish Button
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton.icon(
+                onPressed: _submitRecipe,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 2,
+                ),
+                icon: const Icon(Icons.publish, size: 24),
+                label: const Text(
+                  'Publish Recipe',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ),
             
             const SizedBox(height: 32),

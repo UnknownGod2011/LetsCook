@@ -43,14 +43,16 @@ class AIRecipeGenerating extends AIRecipeState {
 class AIRecipeGenerated extends AIRecipeState {
   final AIRecipeResponse response;
   final AIRecipeRequest request;
+  final AIUsageLimit? usageLimit;
 
   const AIRecipeGenerated({
     required this.response,
     required this.request,
+    this.usageLimit,
   });
 
   @override
-  List<Object?> get props => [response, request];
+  List<Object?> get props => [response, request, usageLimit];
 }
 
 class AIRecipeHistoryLoaded extends AIRecipeState {

@@ -2,7 +2,7 @@ LetsCook App - API Keys and Configuration
 ==========================================
 
 GEMINI AI API KEY:
-AIzaSyAxJ5EmPZ4C0AC1PYL1j0DTulMASgjpttg
+AIzaSyAojIky0CJ0GtjYo7Ixt4rlZsK3Z4gKbrg
 
 REVENUECAT API KEY (Test):
 test_FywWatsgrtvZSeygQKhqzUjoRTn

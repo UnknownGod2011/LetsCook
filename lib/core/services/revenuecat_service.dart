@@ -13,6 +13,7 @@ class RevenueCatService {
   
   // AI Generation limits
   static const int freeUserAIGenerationsPerDay = 3;
+  static const int premiumUserAIGenerationsPerMonth = 100;
 
   static RevenueCatService? _instance;
   static RevenueCatService get instance => _instance ??= RevenueCatService._();

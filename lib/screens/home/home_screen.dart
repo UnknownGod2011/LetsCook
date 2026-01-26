@@ -4,7 +4,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/blocs/recipe/recipe_bloc.dart';
 import '../../core/blocs/recipe/recipe_event.dart';
 import '../../core/blocs/recipe/recipe_state.dart';
+import '../../core/blocs/user_interaction/user_interaction_bloc.dart';
+import '../../core/blocs/user_interaction/user_interaction_event.dart';
+import '../../data/dummy_data.dart';
 import '../../widgets/recipe_card.dart';
+import '../../widgets/animated_header.dart';
 import '../recipe/recipe_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,6 +26,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // Load recipes when screen initializes
     context.read<RecipeBloc>().add(const RecipeLoadRequested());
+    
+    // Load user interaction summaries for recipes
+    final userInteractionBloc = context.read<UserInteractionBloc>();
+    for (final recipe in DummyData.recipes) {
+      userInteractionBloc.add(UserInteractionLoadSummary(targetId: recipe.id));
+    }
   }
 
   @override
@@ -41,14 +51,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Discover'),
-        elevation: 0,
-      ),
       body: BlocBuilder<RecipeBloc, RecipeState>(
         builder: (context, state) {
           return Column(
             children: [
+              // Animated Header
+              AnimatedHeader(
+                title: 'Discover',
+                subtitle: 'Find your next favorite recipe',
+                icon: Icons.explore,
+                gradientColors: [
+                  Colors.orange[400]!,
+                  Colors.orange[600]!,
+                ],
+              ),
+
               // Search Bar
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -128,7 +145,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (state is RecipeLoaded) {
-      if (state.recipes.isEmpty) {
+      final recipesToShow = state.searchQuery?.isNotEmpty == true 
+          ? state.filteredRecipes 
+          : state.recipes;
+          
+      if (recipesToShow.isEmpty) {
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -160,11 +181,60 @@ class _HomeScreenState extends State<HomeScreen> {
 
       return ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: state.recipes.length,
+        itemCount: recipesToShow.length,
         itemBuilder: (context, index) {
-          final recipe = state.recipes[index];
+          final recipe = recipesToShow[index];
           return RecipeCard(
             recipe: recipe,
+            heroTagSuffix: 'home',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => RecipeDetailScreen(recipe: recipe),
+                ),
+              );
+            },
+          ).animate().fadeIn(delay: Duration(milliseconds: index * 100)).slideX(begin: 0.1, end: 0);
+        },
+      );
+    }
+
+    if (state is RecipeSearchLoaded) {
+      if (state.results.isEmpty) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.search_off,
+                size: 64,
+                color: Colors.grey[400],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'No recipes found',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Try searching for something else',
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        );
+      }
+
+      return ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: state.results.length,
+        itemBuilder: (context, index) {
+          final recipe = state.results[index];
+          return RecipeCard(
+            recipe: recipe,
+            heroTagSuffix: 'search',
             onTap: () {
               Navigator.push(
                 context,

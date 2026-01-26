@@ -80,8 +80,8 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
         progress: 0.3,
       ));
 
-      // Generate recipe using Gemini
-      final recipe = await _geminiService.generateRecipeFromText(
+      // Generate recipe with grocery list using Gemini
+      final result = await _geminiService.generateRecipeWithGroceryList(
         prompt: event.prompt,
         preferences: event.preferences,
       );
@@ -96,7 +96,8 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
       final response = AIRecipeResponse(
         id: _uuid.v4(),
         requestId: request.id,
-        recipe: recipe,
+        recipe: result['recipe'],
+        groceryList: result['groceryList'],
         status: AIResponseStatus.completed,
         createdAt: DateTime.now(),
       );
@@ -107,7 +108,13 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
       // Update usage limit
       await _repository.incrementUsage(_userId);
 
-      emit(AIRecipeGenerated(response: response, request: request));
+      // Emit success with updated usage info
+      final updatedUsageLimit = await _repository.getUserUsageLimit(_userId);
+      emit(AIRecipeGenerated(
+        response: response, 
+        request: request,
+        usageLimit: updatedUsageLimit,
+      ));
     } catch (e) {
       emit(AIRecipeError(
         message: e.toString(),
@@ -240,32 +247,47 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
 
       emit(AIRecipeYoutubeProcessing(
         youtubeUrl: event.youtubeUrl,
-        currentStep: 'Getting video captions...',
+        currentStep: 'Analyzing video content...',
         progress: 0.3,
       ));
 
-      // Extract captions from YouTube video
-      final captions = await _youtubeService.extractCaptions(event.youtubeUrl);
+      // Extract captions from YouTube video using the singleton instance
+      final captions = await YoutubeService.instance.extractCaptions(event.youtubeUrl);
 
       emit(AIRecipeYoutubeProcessing(
         youtubeUrl: event.youtubeUrl,
-        currentStep: 'Analyzing video content...',
+        currentStep: 'Getting video metadata...',
         progress: 0.5,
       ));
 
       // Get video metadata
-      final videoInfo = await _youtubeService.getVideoInfo(event.youtubeUrl);
+      final videoInfo = await YoutubeService.instance.getVideoInfo(event.youtubeUrl);
 
       emit(AIRecipeYoutubeProcessing(
         youtubeUrl: event.youtubeUrl,
-        currentStep: 'Generating recipe from video...',
+        currentStep: 'Generating recipe from video content...',
         progress: 0.7,
       ));
 
-      // Generate recipe using Gemini with captions and video info
-      final recipe = await _geminiService.generateRecipeFromYoutube(
-        captions: captions,
-        videoInfo: videoInfo,
+      // Generate recipe with grocery list using Gemini
+      final result = await _geminiService.generateRecipeWithGroceryList(
+        prompt: '''
+Based on this YouTube cooking video:
+Title: ${videoInfo['title']}
+Channel: ${videoInfo['channel']}
+
+Video Content Analysis:
+$captions
+
+Please create a detailed recipe based on the cooking instructions and techniques shown in this video. Include:
+- Complete ingredients list with measurements
+- Step-by-step cooking instructions
+- Cooking times and temperatures
+- Serving size and nutritional highlights
+- Any special techniques or tips mentioned
+
+If the video content analysis doesn't provide complete details, please create a comprehensive recipe based on the video title and typical cooking methods for this type of dish.
+        ''',
         preferences: event.preferences,
       );
 
@@ -279,14 +301,10 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
       final response = AIRecipeResponse(
         id: _uuid.v4(),
         requestId: request.id,
-        recipe: recipe,
+        recipe: result['recipe'],
+        groceryList: result['groceryList'],
         status: AIResponseStatus.completed,
         createdAt: DateTime.now(),
-        metadata: {
-          'videoTitle': videoInfo['title'],
-          'videoChannel': videoInfo['channel'],
-          'videoDuration': videoInfo['duration'],
-        },
       );
 
       // Save response
@@ -295,11 +313,16 @@ class AIRecipeBloc extends Bloc<AIRecipeEvent, AIRecipeState> {
       // Update usage limit
       await _repository.incrementUsage(_userId);
 
-      emit(AIRecipeGenerated(response: response, request: request));
+      // Emit success with updated usage info
+      final updatedUsageLimit = await _repository.getUserUsageLimit(_userId);
+      emit(AIRecipeGenerated(
+        response: response, 
+        request: request,
+        usageLimit: updatedUsageLimit,
+      ));
     } catch (e) {
       emit(AIRecipeError(
-        message: e.toString(),
-        errorCode: 'youtube_processing_failed',
+        message: 'YouTube processing failed: ${e.toString()}',
         isRetryable: true,
       ));
     }
