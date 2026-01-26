@@ -246,16 +246,17 @@ INSTRUCTIONS:
 [Continue for all steps]
 
 NUTRITION (per serving):
-- Calories: [estimated calories]
-- Protein: [grams]
-- Carbs: [grams]
-- Fat: [grams]
-- Fiber: [grams]
-- Sugar: [grams]
-- Sodium: [mg]
+- Calories: [estimated calories - be specific, e.g., 320]
+- Protein: [grams - be specific, e.g., 25.5]
+- Carbs: [grams - be specific, e.g., 35.2]
+- Fat: [grams - be specific, e.g., 12.8]
+- Fiber: [grams - be specific, e.g., 6.3]
+- Sugar: [grams - be specific, e.g., 8.1]
+- Sodium: [mg - be specific, e.g., 450]
 
 TAGS: [comma-separated tags like vegetarian, gluten-free, etc.]
 
+IMPORTANT: Please provide realistic nutritional values based on the ingredients and portions. Do not use zeros or placeholder values.
 Please ensure all measurements are clear and cooking instructions are detailed enough for a beginner to follow.
 ''';
   }
@@ -288,16 +289,17 @@ INSTRUCTIONS:
 [Continue for all steps]
 
 NUTRITION (per serving):
-- Calories: [estimated calories]
-- Protein: [grams]
-- Carbs: [grams]
-- Fat: [grams]
-- Fiber: [grams]
-- Sugar: [grams]
-- Sodium: [mg]
+- Calories: [estimated calories - be specific, e.g., 320]
+- Protein: [grams - be specific, e.g., 25.5]
+- Carbs: [grams - be specific, e.g., 35.2]
+- Fat: [grams - be specific, e.g., 12.8]
+- Fiber: [grams - be specific, e.g., 6.3]
+- Sugar: [grams - be specific, e.g., 8.1]
+- Sodium: [mg - be specific, e.g., 450]
 
 TAGS: [comma-separated tags like vegetarian, gluten-free, etc.]
 
+IMPORTANT: Please provide realistic nutritional values based on the ingredients and portions. Do not use zeros or placeholder values.
 Please ensure all measurements are clear and cooking instructions are detailed enough for a beginner to follow.
 The grocery list should contain simplified ingredient names suitable for shopping (e.g., "2 lbs chicken breast" becomes "Chicken breast").
 ''';
@@ -316,16 +318,16 @@ The grocery list should contain simplified ingredient names suitable for shoppin
       String cuisine = 'International';
       List<String> ingredients = [];
       List<CookingStep> steps = [];
-      NutritionalInfo nutritionalInfo = const NutritionalInfo(
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        fiber: 0,
-        highlights: [],
-        sugar: 0,
-        sodium: 0,
-      );
+      
+      // Initialize with default values instead of zeros
+      int calories = 250;
+      double protein = 15.0;
+      double carbs = 30.0;
+      double fat = 8.0;
+      double fiber = 5.0;
+      double sugar = 5.0;
+      double sodium = 300.0;
+      
       List<String> tags = [];
 
       String currentSection = '';
@@ -370,34 +372,58 @@ The grocery list should contain simplified ingredient names suitable for shoppin
           if (parts.length == 2) {
             final key = parts[0].trim().toLowerCase();
             final value = parts[1].trim().replaceAll(RegExp(r'[^\d.]'), '');
-            final numValue = double.tryParse(value) ?? 0.0;
+            final numValue = double.tryParse(value);
             
-            switch (key) {
-              case 'calories':
-                nutritionalInfo = nutritionalInfo.copyWith(calories: numValue.toInt());
-                break;
-              case 'protein':
-                nutritionalInfo = nutritionalInfo.copyWith(protein: numValue);
-                break;
-              case 'carbs':
-                nutritionalInfo = nutritionalInfo.copyWith(carbs: numValue);
-                break;
-              case 'fat':
-                nutritionalInfo = nutritionalInfo.copyWith(fat: numValue);
-                break;
-              case 'fiber':
-                nutritionalInfo = nutritionalInfo.copyWith(fiber: numValue);
-                break;
-              case 'sugar':
-                nutritionalInfo = nutritionalInfo.copyWith(sugar: numValue);
-                break;
-              case 'sodium':
-                nutritionalInfo = nutritionalInfo.copyWith(sodium: numValue);
-                break;
+            if (numValue != null && numValue > 0) {
+              switch (key) {
+                case 'calories':
+                  calories = numValue.toInt();
+                  break;
+                case 'protein':
+                  protein = numValue;
+                  break;
+                case 'carbs':
+                case 'carbohydrates':
+                  carbs = numValue;
+                  break;
+                case 'fat':
+                  fat = numValue;
+                  break;
+                case 'fiber':
+                  fiber = numValue;
+                  break;
+                case 'sugar':
+                  sugar = numValue;
+                  break;
+                case 'sodium':
+                  sodium = numValue;
+                  break;
+              }
             }
           }
         }
       }
+
+      // If no nutritional info was parsed, estimate based on ingredients
+      if (calories == 250 && protein == 15.0) {
+        final estimatedNutrition = _estimateNutritionFromIngredients(ingredients, servings);
+        calories = estimatedNutrition['calories'] ?? calories;
+        protein = estimatedNutrition['protein'] ?? protein;
+        carbs = estimatedNutrition['carbs'] ?? carbs;
+        fat = estimatedNutrition['fat'] ?? fat;
+        fiber = estimatedNutrition['fiber'] ?? fiber;
+      }
+
+      final nutritionalInfo = NutritionalInfo(
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        fiber: fiber,
+        highlights: _generateNutritionalHighlights(calories, protein, carbs, fat, fiber),
+        sugar: sugar,
+        sodium: sodium,
+      );
 
       return Recipe(
         id: _uuid.v4(),
@@ -439,16 +465,16 @@ The grocery list should contain simplified ingredient names suitable for shoppin
       List<String> ingredients = [];
       List<String> groceryList = [];
       List<CookingStep> steps = [];
-      NutritionalInfo nutritionalInfo = const NutritionalInfo(
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        fiber: 0,
-        highlights: [],
-        sugar: 0,
-        sodium: 0,
-      );
+      
+      // Initialize with default values instead of zeros
+      int calories = 250;
+      double protein = 15.0;
+      double carbs = 30.0;
+      double fat = 8.0;
+      double fiber = 5.0;
+      double sugar = 5.0;
+      double sodium = 300.0;
+      
       List<String> tags = [];
 
       String currentSection = '';
@@ -497,34 +523,58 @@ The grocery list should contain simplified ingredient names suitable for shoppin
           if (parts.length == 2) {
             final key = parts[0].trim().toLowerCase();
             final value = parts[1].trim().replaceAll(RegExp(r'[^\d.]'), '');
-            final numValue = double.tryParse(value) ?? 0.0;
+            final numValue = double.tryParse(value);
             
-            switch (key) {
-              case 'calories':
-                nutritionalInfo = nutritionalInfo.copyWith(calories: numValue.toInt());
-                break;
-              case 'protein':
-                nutritionalInfo = nutritionalInfo.copyWith(protein: numValue);
-                break;
-              case 'carbs':
-                nutritionalInfo = nutritionalInfo.copyWith(carbs: numValue);
-                break;
-              case 'fat':
-                nutritionalInfo = nutritionalInfo.copyWith(fat: numValue);
-                break;
-              case 'fiber':
-                nutritionalInfo = nutritionalInfo.copyWith(fiber: numValue);
-                break;
-              case 'sugar':
-                nutritionalInfo = nutritionalInfo.copyWith(sugar: numValue);
-                break;
-              case 'sodium':
-                nutritionalInfo = nutritionalInfo.copyWith(sodium: numValue);
-                break;
+            if (numValue != null && numValue > 0) {
+              switch (key) {
+                case 'calories':
+                  calories = numValue.toInt();
+                  break;
+                case 'protein':
+                  protein = numValue;
+                  break;
+                case 'carbs':
+                case 'carbohydrates':
+                  carbs = numValue;
+                  break;
+                case 'fat':
+                  fat = numValue;
+                  break;
+                case 'fiber':
+                  fiber = numValue;
+                  break;
+                case 'sugar':
+                  sugar = numValue;
+                  break;
+                case 'sodium':
+                  sodium = numValue;
+                  break;
+              }
             }
           }
         }
       }
+
+      // If no nutritional info was parsed, estimate based on ingredients
+      if (calories == 250 && protein == 15.0) {
+        final estimatedNutrition = _estimateNutritionFromIngredients(ingredients, servings);
+        calories = estimatedNutrition['calories']?.toInt() ?? calories;
+        protein = estimatedNutrition['protein'] ?? protein;
+        carbs = estimatedNutrition['carbs'] ?? carbs;
+        fat = estimatedNutrition['fat'] ?? fat;
+        fiber = estimatedNutrition['fiber'] ?? fiber;
+      }
+
+      final nutritionalInfo = NutritionalInfo(
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        fiber: fiber,
+        highlights: _generateNutritionalHighlights(calories, protein, carbs, fat, fiber),
+        sugar: sugar,
+        sodium: sodium,
+      );
 
       final recipe = Recipe(
         id: _uuid.v4(),
@@ -555,6 +605,121 @@ The grocery list should contain simplified ingredient names suitable for shoppin
     } catch (e) {
       throw GeminiException('Failed to parse recipe with grocery list from AI response: $e');
     }
+  }
+
+  Map<String, double> _estimateNutritionFromIngredients(List<String> ingredients, int servings) {
+    // Simple nutrition estimation based on common ingredients
+    double calories = 200.0;
+    double protein = 12.0;
+    double carbs = 25.0;
+    double fat = 8.0;
+    double fiber = 4.0;
+
+    for (final ingredient in ingredients) {
+      final lowerIngredient = ingredient.toLowerCase();
+      
+      // Protein sources
+      if (lowerIngredient.contains('chicken') || lowerIngredient.contains('beef') || 
+          lowerIngredient.contains('fish') || lowerIngredient.contains('salmon')) {
+        calories += 150;
+        protein += 25;
+        fat += 5;
+      } else if (lowerIngredient.contains('egg')) {
+        calories += 70;
+        protein += 6;
+        fat += 5;
+      } else if (lowerIngredient.contains('tofu') || lowerIngredient.contains('beans')) {
+        calories += 80;
+        protein += 8;
+        carbs += 6;
+        fiber += 3;
+      }
+      
+      // Carb sources
+      else if (lowerIngredient.contains('rice') || lowerIngredient.contains('pasta') || 
+               lowerIngredient.contains('bread') || lowerIngredient.contains('quinoa')) {
+        calories += 100;
+        carbs += 20;
+        protein += 3;
+        fiber += 2;
+      } else if (lowerIngredient.contains('potato')) {
+        calories += 80;
+        carbs += 18;
+        fiber += 2;
+      }
+      
+      // Vegetables
+      else if (lowerIngredient.contains('broccoli') || lowerIngredient.contains('spinach') ||
+               lowerIngredient.contains('kale') || lowerIngredient.contains('lettuce')) {
+        calories += 20;
+        carbs += 4;
+        fiber += 2;
+        protein += 2;
+      } else if (lowerIngredient.contains('tomato') || lowerIngredient.contains('onion') ||
+                 lowerIngredient.contains('pepper')) {
+        calories += 15;
+        carbs += 3;
+        fiber += 1;
+      }
+      
+      // Fats
+      else if (lowerIngredient.contains('oil') || lowerIngredient.contains('butter')) {
+        calories += 120;
+        fat += 14;
+      } else if (lowerIngredient.contains('avocado')) {
+        calories += 160;
+        fat += 15;
+        fiber += 7;
+      } else if (lowerIngredient.contains('nuts') || lowerIngredient.contains('seeds')) {
+        calories += 100;
+        fat += 8;
+        protein += 4;
+        fiber += 2;
+      }
+    }
+
+    // Adjust for servings
+    return {
+      'calories': calories / servings,
+      'protein': protein / servings,
+      'carbs': carbs / servings,
+      'fat': fat / servings,
+      'fiber': fiber / servings,
+    };
+  }
+
+  List<String> _generateNutritionalHighlights(int calories, double protein, double carbs, double fat, double fiber) {
+    List<String> highlights = [];
+    
+    if (protein >= 20) {
+      highlights.add('High Protein');
+    } else if (protein >= 10) {
+      highlights.add('Good Protein Source');
+    }
+    
+    if (fiber >= 5) {
+      highlights.add('High Fiber');
+    } else if (fiber >= 3) {
+      highlights.add('Good Fiber Source');
+    }
+    
+    if (calories <= 300) {
+      highlights.add('Low Calorie');
+    } else if (calories >= 500) {
+      highlights.add('High Energy');
+    }
+    
+    if (fat <= 5) {
+      highlights.add('Low Fat');
+    }
+    
+    if (carbs <= 15) {
+      highlights.add('Low Carb');
+    } else if (carbs >= 40) {
+      highlights.add('High Carb');
+    }
+    
+    return highlights;
   }
 }
 

@@ -81,16 +81,23 @@ class AnimatedHeader extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: textColor,
-                            letterSpacing: 0.5,
-                          ),
-                        ).animate().slideX(begin: -0.3, end: 0).fadeIn(),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: textColor,
+                              letterSpacing: 0.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ).animate().slideX(begin: -0.3, end: 0).fadeIn(),
+                        ),
                         if (subtitle != null) ...[
                           const SizedBox(height: 4),
                           Text(
@@ -100,13 +107,17 @@ class AnimatedHeader extends StatelessWidget {
                               color: textColor.withOpacity(0.9),
                               fontWeight: FontWeight.w400,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ).animate(delay: 100.ms).slideX(begin: -0.3, end: 0).fadeIn(),
                         ],
                       ],
                     ),
                   ),
                   if (trailing != null)
-                    trailing!.animate(delay: 300.ms).scale().fadeIn(),
+                    Flexible(
+                      child: trailing!.animate(delay: 300.ms).scale().fadeIn(),
+                    ),
                 ],
               ),
             ],
@@ -197,16 +208,23 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: textColor,
-                            letterSpacing: 0.5,
-                          ),
-                        ).animate().slideX(begin: -0.3, end: 0).fadeIn(),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: textColor,
+                              letterSpacing: 0.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ).animate().slideX(begin: -0.3, end: 0).fadeIn(),
+                        ),
                         if (subtitle != null) ...[
                           const SizedBox(height: 4),
                           Text(
@@ -216,6 +234,8 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                               color: textColor.withOpacity(0.9),
                               fontWeight: FontWeight.w400,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ).animate(delay: 100.ms).slideX(begin: -0.3, end: 0).fadeIn(),
                         ],
                       ],
