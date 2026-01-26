@@ -218,17 +218,34 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 child: IconButton(
                   icon: const Icon(Icons.add, color: Colors.white),
                   onPressed: () async {
-                    final result = await Navigator.of(context).push<bool>(
+                    final result = await Navigator.of(context).push<Map<String, dynamic>>(
                       MaterialPageRoute(
                         builder: (context) => const CreateRecipePostScreen(),
                       ),
                     );
                     
-                    if (result == true) {
+                    if (result != null && result['success'] == true) {
                       // Refresh the community feed after successful post creation
+                      setState(() {
+                        // This will trigger a rebuild and show the new post
+                      });
+                      
+                      // Reload interaction summaries for all posts
                       final userInteractionBloc = context.read<UserInteractionBloc>();
                       for (final post in DummyData.communityPosts) {
                         userInteractionBloc.add(UserInteractionLoadSummary(targetId: post.id));
+                      }
+                      
+                      // If navigation to tab is requested, we need to handle it at the parent level
+                      if (result['navigateToTab'] != null) {
+                        // Show a message that the post was published
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Your recipe has been published to the community!'),
+                            backgroundColor: Colors.green,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
                       }
                     }
                   },

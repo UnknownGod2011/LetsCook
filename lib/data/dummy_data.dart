@@ -1447,6 +1447,14 @@ class DummyData {
     communityPosts.insert(0, post); // Add to the beginning of the list
   }
 
+  // Method to add a comment to a post
+  static void addCommentToPost(String postId, Comment comment) {
+    final postIndex = communityPosts.indexWhere((post) => post.id == postId);
+    if (postIndex != -1) {
+      communityPosts[postIndex].commentsList.add(comment);
+    }
+  }
+
   // Method to create a community post from a recipe
   static CommunityPost createCommunityPostFromRecipe(Recipe recipe, {String? caption}) {
     return CommunityPost(

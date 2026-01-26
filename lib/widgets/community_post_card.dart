@@ -270,7 +270,7 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
         bool isLiked = false;
         bool isSaved = false;
         int likes = widget.post.likes;
-        int comments = widget.post.comments;
+        int comments = widget.post.commentsList.length; // Use actual comment count
         int shares = widget.post.shares;
         
         if (state is UserInteractionLoaded) {
@@ -279,7 +279,8 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
             isLiked = summary.isLikedByUser;
             isSaved = summary.isSavedByUser;
             likes = summary.likes;
-            comments = summary.comments;
+            // Keep using actual comment count from post data
+            // comments = summary.comments; // Don't use this
             shares = summary.shares;
           }
         }

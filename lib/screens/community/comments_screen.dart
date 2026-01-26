@@ -6,6 +6,7 @@ import '../../core/models/user_interaction_model.dart';
 import '../../core/blocs/user_interaction/user_interaction_bloc.dart';
 import '../../core/blocs/user_interaction/user_interaction_event.dart';
 import '../../core/blocs/user_interaction/user_interaction_state.dart';
+import '../../data/dummy_data.dart';
 
 class CommentsScreen extends StatefulWidget {
   final CommunityPost post;
@@ -32,6 +33,20 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
   void _submitComment() {
     if (_commentController.text.trim().isNotEmpty) {
+      // Create new comment
+      final newComment = Comment(
+        id: 'comment_${DateTime.now().millisecondsSinceEpoch}',
+        postId: widget.post.id,
+        authorId: 'current_user',
+        authorName: 'You',
+        content: _commentController.text.trim(),
+        createdAt: DateTime.now(),
+      );
+      
+      // Add comment to the post using DummyData method
+      DummyData.addCommentToPost(widget.post.id, newComment);
+      
+      // Also add to the bloc for consistency
       context.read<UserInteractionBloc>().add(
         UserInteractionAddComment(
           targetId: widget.post.id,
@@ -39,7 +54,11 @@ class _CommentsScreenState extends State<CommentsScreen> {
           content: _commentController.text.trim(),
         ),
       );
+      
       _commentController.clear();
+      
+      // Refresh the UI
+      setState(() {});
       
       // Scroll to bottom to show new comment
       Future.delayed(const Duration(milliseconds: 300), () {

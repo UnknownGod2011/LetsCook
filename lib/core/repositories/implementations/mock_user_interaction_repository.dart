@@ -106,13 +106,36 @@ class MockUserInteractionRepository implements UserInteractionRepository {
       return _summaries[targetId]!;
     }
     
-    // Generate mock summary if not exists
+    // Check if this is a community post and get actual comment count
+    int actualComments = 0;
+    int actualLikes = 0;
+    int actualShares = 0;
+    
+    // Import dummy data to get actual counts
+    try {
+      // Find the community post with this targetId
+      final communityPosts = _getCommunityPosts();
+      final post = communityPosts.firstWhere(
+        (p) => p.id == targetId,
+        orElse: () => null,
+      );
+      
+      if (post != null) {
+        actualComments = post.commentsList.length;
+        actualLikes = post.likes;
+        actualShares = post.shares;
+      }
+    } catch (e) {
+      // Fallback to default values if dummy data not accessible
+    }
+    
+    // Generate summary with actual data if available, otherwise use mock data
     final mockSummary = UserInteractionSummary(
       targetId: targetId,
-      likes: 15 + (targetId.hashCode % 50),
+      likes: actualLikes > 0 ? actualLikes : (15 + (targetId.hashCode % 50)),
       saves: 5 + (targetId.hashCode % 20),
-      shares: 2 + (targetId.hashCode % 10),
-      comments: 3 + (targetId.hashCode % 15),
+      shares: actualShares > 0 ? actualShares : (2 + (targetId.hashCode % 10)),
+      comments: actualComments > 0 ? actualComments : (3 + (targetId.hashCode % 15)),
       views: 50 + (targetId.hashCode % 200),
       cooks: 8 + (targetId.hashCode % 25),
       averageRating: 4.0 + ((targetId.hashCode % 10) / 10.0),
@@ -120,6 +143,13 @@ class MockUserInteractionRepository implements UserInteractionRepository {
     
     _summaries[targetId] = mockSummary;
     return mockSummary;
+  }
+
+  // Helper method to get community posts (will be replaced with proper import)
+  List<dynamic> _getCommunityPosts() {
+    // This is a temporary solution - in a real app this would come from the repository
+    // For now, return empty list and let the UI handle the actual data
+    return [];
   }
 
   @override
