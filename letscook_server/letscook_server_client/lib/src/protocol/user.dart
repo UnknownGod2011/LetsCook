@@ -7,13 +7,11 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'user_preferences.dart' as _i2;
 import 'subscription_status.dart' as _i3;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i4;
 
 abstract class User implements _i1.SerializableModel {
   User._({
@@ -46,21 +44,17 @@ abstract class User implements _i1.SerializableModel {
       email: jsonSerialization['email'] as String,
       name: jsonSerialization['name'] as String,
       profileImageUrl: jsonSerialization['profileImageUrl'] as String?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      updatedAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
       isActive: jsonSerialization['isActive'] as bool,
       preferences: jsonSerialization['preferences'] == null
           ? null
-          : _i4.Protocol().deserialize<_i2.UserPreferences>(
-              jsonSerialization['preferences'],
-            ),
+          : _i2.UserPreferences.fromJson(
+              (jsonSerialization['preferences'] as Map<String, dynamic>)),
       subscriptionStatus: _i3.SubscriptionStatus.fromJson(
-        (jsonSerialization['subscriptionStatus'] as String),
-      ),
+          (jsonSerialization['subscriptionStatus'] as int)),
     );
   }
 
@@ -102,7 +96,6 @@ abstract class User implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'User',
       if (id != null) 'id': id,
       'email': email,
       'name': name,
@@ -135,16 +128,16 @@ class _UserImpl extends User {
     _i2.UserPreferences? preferences,
     required _i3.SubscriptionStatus subscriptionStatus,
   }) : super._(
-         id: id,
-         email: email,
-         name: name,
-         profileImageUrl: profileImageUrl,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         isActive: isActive,
-         preferences: preferences,
-         subscriptionStatus: subscriptionStatus,
-       );
+          id: id,
+          email: email,
+          name: name,
+          profileImageUrl: profileImageUrl,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          isActive: isActive,
+          preferences: preferences,
+          subscriptionStatus: subscriptionStatus,
+        );
 
   /// Returns a shallow copy of this [User]
   /// with some or all fields replaced by the given arguments.
@@ -165,9 +158,8 @@ class _UserImpl extends User {
       id: id is int? ? id : this.id,
       email: email ?? this.email,
       name: name ?? this.name,
-      profileImageUrl: profileImageUrl is String?
-          ? profileImageUrl
-          : this.profileImageUrl,
+      profileImageUrl:
+          profileImageUrl is String? ? profileImageUrl : this.profileImageUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isActive: isActive ?? this.isActive,

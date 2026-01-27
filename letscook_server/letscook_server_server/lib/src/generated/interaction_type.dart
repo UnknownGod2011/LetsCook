@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
@@ -19,27 +18,26 @@ enum InteractionType implements _i1.SerializableModel {
   comment,
   view;
 
-  static InteractionType fromJson(String name) {
-    switch (name) {
-      case 'like':
+  static InteractionType fromJson(int index) {
+    switch (index) {
+      case 0:
         return InteractionType.like;
-      case 'save':
+      case 1:
         return InteractionType.save;
-      case 'share':
+      case 2:
         return InteractionType.share;
-      case 'comment':
+      case 3:
         return InteractionType.comment;
-      case 'view':
+      case 4:
         return InteractionType.view;
       default:
         throw ArgumentError(
-          'Value "$name" cannot be converted to "InteractionType"',
-        );
+            'Value "$index" cannot be converted to "InteractionType"');
     }
   }
 
   @override
-  String toJson() => name;
+  int toJson() => index;
 
   @override
   String toString() => name;

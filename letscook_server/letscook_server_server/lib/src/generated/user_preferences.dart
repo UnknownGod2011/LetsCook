@@ -7,11 +7,9 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i2;
 
 abstract class UserPreferences
     implements _i1.SerializableModel, _i1.ProtocolSerialization {
@@ -33,27 +31,19 @@ abstract class UserPreferences
 
   factory UserPreferences.fromJson(Map<String, dynamic> jsonSerialization) {
     return UserPreferences(
-      dietaryRestrictions: jsonSerialization['dietaryRestrictions'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['dietaryRestrictions'],
-            ),
-      favoritesCuisines: jsonSerialization['favoritesCuisines'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['favoritesCuisines'],
-            ),
+      dietaryRestrictions: (jsonSerialization['dietaryRestrictions'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
+      favoritesCuisines: (jsonSerialization['favoritesCuisines'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
       cookingSkillLevel: jsonSerialization['cookingSkillLevel'] as String,
-      allergies: jsonSerialization['allergies'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['allergies'],
-            ),
-      preferredMealTypes: jsonSerialization['preferredMealTypes'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['preferredMealTypes'],
-            ),
+      allergies: (jsonSerialization['allergies'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
+      preferredMealTypes: (jsonSerialization['preferredMealTypes'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
     );
   }
 
@@ -80,36 +70,34 @@ abstract class UserPreferences
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'UserPreferences',
       if (dietaryRestrictions != null)
-        'dietaryRestrictions': dietaryRestrictions?.toJson(),
+        'dietaryRestrictions': dietaryRestrictions,
       if (favoritesCuisines != null)
-        'favoritesCuisines': favoritesCuisines?.toJson(),
+        'favoritesCuisines': favoritesCuisines,
       'cookingSkillLevel': cookingSkillLevel,
-      if (allergies != null) 'allergies': allergies?.toJson(),
+      if (allergies != null) 'allergies': allergies,
       if (preferredMealTypes != null)
-        'preferredMealTypes': preferredMealTypes?.toJson(),
+        'preferredMealTypes': preferredMealTypes,
     };
   }
 
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'UserPreferences',
       if (dietaryRestrictions != null)
-        'dietaryRestrictions': dietaryRestrictions?.toJson(),
+        'dietaryRestrictions': dietaryRestrictions,
       if (favoritesCuisines != null)
-        'favoritesCuisines': favoritesCuisines?.toJson(),
+        'favoritesCuisines': favoritesCuisines,
       'cookingSkillLevel': cookingSkillLevel,
-      if (allergies != null) 'allergies': allergies?.toJson(),
+      if (allergies != null) 'allergies': allergies,
       if (preferredMealTypes != null)
-        'preferredMealTypes': preferredMealTypes?.toJson(),
+        'preferredMealTypes': preferredMealTypes,
     };
   }
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -123,12 +111,12 @@ class _UserPreferencesImpl extends UserPreferences {
     List<String>? allergies,
     List<String>? preferredMealTypes,
   }) : super._(
-         dietaryRestrictions: dietaryRestrictions,
-         favoritesCuisines: favoritesCuisines,
-         cookingSkillLevel: cookingSkillLevel,
-         allergies: allergies,
-         preferredMealTypes: preferredMealTypes,
-       );
+          dietaryRestrictions: dietaryRestrictions,
+          favoritesCuisines: favoritesCuisines,
+          cookingSkillLevel: cookingSkillLevel,
+          allergies: allergies,
+          preferredMealTypes: preferredMealTypes,
+        );
 
   /// Returns a shallow copy of this [UserPreferences]
   /// with some or all fields replaced by the given arguments.

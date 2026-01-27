@@ -7,16 +7,16 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
+import 'package:serverpod/serverpod.dart' show Session, Transaction;
+import 'package:serverpod/database.dart';
 import 'difficulty_level.dart' as _i2;
 import 'ai_request_status.dart' as _i3;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i4;
 
 abstract class AIRecipeRequest
-    implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
+    implements _i1.TableRow, _i1.ProtocolSerialization {
   AIRecipeRequest._({
     this.id,
     required this.userId,
@@ -54,30 +54,23 @@ abstract class AIRecipeRequest
       id: jsonSerialization['id'] as int?,
       userId: jsonSerialization['userId'] as int,
       prompt: jsonSerialization['prompt'] as String,
-      ingredients: jsonSerialization['ingredients'] == null
-          ? null
-          : _i4.Protocol().deserialize<List<String>>(
-              jsonSerialization['ingredients'],
-            ),
-      dietaryRestrictions: jsonSerialization['dietaryRestrictions'] == null
-          ? null
-          : _i4.Protocol().deserialize<List<String>>(
-              jsonSerialization['dietaryRestrictions'],
-            ),
+      ingredients: (jsonSerialization['ingredients'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
+      dietaryRestrictions: (jsonSerialization['dietaryRestrictions'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
       cuisine: jsonSerialization['cuisine'] as String?,
       difficulty: jsonSerialization['difficulty'] == null
           ? null
           : _i2.DifficultyLevel.fromJson(
-              (jsonSerialization['difficulty'] as String),
-            ),
+              (jsonSerialization['difficulty'] as int)),
       maxDuration: jsonSerialization['maxDuration'] as int?,
       servings: jsonSerialization['servings'] as int?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      status: _i3.AIRequestStatus.fromJson(
-        (jsonSerialization['status'] as String),
-      ),
+      createdAt:
+          DateTime.parse(jsonSerialization['createdAt']),
+      status:
+          _i3.AIRequestStatus.fromJson((jsonSerialization['status'] as int)),
       generatedRecipeId: jsonSerialization['generatedRecipeId'] as int?,
       errorMessage: jsonSerialization['errorMessage'] as String?,
     );
@@ -115,7 +108,7 @@ abstract class AIRecipeRequest
   String? errorMessage;
 
   @override
-  _i1.Table<int?> get table => t;
+  _i1.Table get table => t;
 
   /// Returns a shallow copy of this [AIRecipeRequest]
   /// with some or all fields replaced by the given arguments.
@@ -138,18 +131,17 @@ abstract class AIRecipeRequest
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'AIRecipeRequest',
       if (id != null) 'id': id,
       'userId': userId,
       'prompt': prompt,
-      if (ingredients != null) 'ingredients': ingredients?.toJson(),
+      if (ingredients != null) 'ingredients': ingredients,
       if (dietaryRestrictions != null)
-        'dietaryRestrictions': dietaryRestrictions?.toJson(),
+        'dietaryRestrictions': dietaryRestrictions,
       if (cuisine != null) 'cuisine': cuisine,
       if (difficulty != null) 'difficulty': difficulty?.toJson(),
       if (maxDuration != null) 'maxDuration': maxDuration,
       if (servings != null) 'servings': servings,
-      'createdAt': createdAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
       'status': status.toJson(),
       if (generatedRecipeId != null) 'generatedRecipeId': generatedRecipeId,
       if (errorMessage != null) 'errorMessage': errorMessage,
@@ -159,18 +151,17 @@ abstract class AIRecipeRequest
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'AIRecipeRequest',
       if (id != null) 'id': id,
       'userId': userId,
       'prompt': prompt,
-      if (ingredients != null) 'ingredients': ingredients?.toJson(),
+      if (ingredients != null) 'ingredients': ingredients,
       if (dietaryRestrictions != null)
-        'dietaryRestrictions': dietaryRestrictions?.toJson(),
+        'dietaryRestrictions': dietaryRestrictions,
       if (cuisine != null) 'cuisine': cuisine,
       if (difficulty != null) 'difficulty': difficulty?.toJson(),
       if (maxDuration != null) 'maxDuration': maxDuration,
       if (servings != null) 'servings': servings,
-      'createdAt': createdAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
       'status': status.toJson(),
       if (generatedRecipeId != null) 'generatedRecipeId': generatedRecipeId,
       if (errorMessage != null) 'errorMessage': errorMessage,
@@ -182,12 +173,12 @@ abstract class AIRecipeRequest
   }
 
   static AIRecipeRequestIncludeList includeList({
-    _i1.WhereExpressionBuilder<AIRecipeRequestTable>? where,
+    WhereExpressionBuilder<AIRecipeRequestTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<AIRecipeRequestTable>? orderBy,
+    OrderByBuilder<AIRecipeRequestTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<AIRecipeRequestTable>? orderByList,
+    OrderByListBuilder<AIRecipeRequestTable>? orderByList,
     AIRecipeRequestInclude? include,
   }) {
     return AIRecipeRequestIncludeList._(
@@ -203,7 +194,7 @@ abstract class AIRecipeRequest
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -225,20 +216,20 @@ class _AIRecipeRequestImpl extends AIRecipeRequest {
     int? generatedRecipeId,
     String? errorMessage,
   }) : super._(
-         id: id,
-         userId: userId,
-         prompt: prompt,
-         ingredients: ingredients,
-         dietaryRestrictions: dietaryRestrictions,
-         cuisine: cuisine,
-         difficulty: difficulty,
-         maxDuration: maxDuration,
-         servings: servings,
-         createdAt: createdAt,
-         status: status,
-         generatedRecipeId: generatedRecipeId,
-         errorMessage: errorMessage,
-       );
+          id: id,
+          userId: userId,
+          prompt: prompt,
+          ingredients: ingredients,
+          dietaryRestrictions: dietaryRestrictions,
+          cuisine: cuisine,
+          difficulty: difficulty,
+          maxDuration: maxDuration,
+          servings: servings,
+          createdAt: createdAt,
+          status: status,
+          generatedRecipeId: generatedRecipeId,
+          errorMessage: errorMessage,
+        );
 
   /// Returns a shallow copy of this [AIRecipeRequest]
   /// with some or all fields replaced by the given arguments.
@@ -270,9 +261,8 @@ class _AIRecipeRequestImpl extends AIRecipeRequest {
           ? dietaryRestrictions
           : this.dietaryRestrictions?.map((e0) => e0).toList(),
       cuisine: cuisine is String? ? cuisine : this.cuisine,
-      difficulty: difficulty is _i2.DifficultyLevel?
-          ? difficulty
-          : this.difficulty,
+      difficulty:
+          difficulty is _i2.DifficultyLevel? ? difficulty : this.difficulty,
       maxDuration: maxDuration is int? ? maxDuration : this.maxDuration,
       servings: servings is int? ? servings : this.servings,
       createdAt: createdAt ?? this.createdAt,
@@ -285,193 +275,116 @@ class _AIRecipeRequestImpl extends AIRecipeRequest {
   }
 }
 
-class AIRecipeRequestUpdateTable extends _i1.UpdateTable<AIRecipeRequestTable> {
-  AIRecipeRequestUpdateTable(super.table);
-
-  _i1.ColumnValue<int, int> userId(int value) => _i1.ColumnValue(
-    table.userId,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> prompt(String value) => _i1.ColumnValue(
-    table.prompt,
-    value,
-  );
-
-  _i1.ColumnValue<List<String>, List<String>> ingredients(
-    List<String>? value,
-  ) => _i1.ColumnValue(
-    table.ingredients,
-    value,
-  );
-
-  _i1.ColumnValue<List<String>, List<String>> dietaryRestrictions(
-    List<String>? value,
-  ) => _i1.ColumnValue(
-    table.dietaryRestrictions,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> cuisine(String? value) => _i1.ColumnValue(
-    table.cuisine,
-    value,
-  );
-
-  _i1.ColumnValue<_i2.DifficultyLevel, _i2.DifficultyLevel> difficulty(
-    _i2.DifficultyLevel? value,
-  ) => _i1.ColumnValue(
-    table.difficulty,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> maxDuration(int? value) => _i1.ColumnValue(
-    table.maxDuration,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> servings(int? value) => _i1.ColumnValue(
-    table.servings,
-    value,
-  );
-
-  _i1.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.createdAt,
-        value,
-      );
-
-  _i1.ColumnValue<_i3.AIRequestStatus, _i3.AIRequestStatus> status(
-    _i3.AIRequestStatus value,
-  ) => _i1.ColumnValue(
-    table.status,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> generatedRecipeId(int? value) => _i1.ColumnValue(
-    table.generatedRecipeId,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> errorMessage(String? value) =>
-      _i1.ColumnValue(
-        table.errorMessage,
-        value,
-      );
-}
-
-class AIRecipeRequestTable extends _i1.Table<int?> {
+class AIRecipeRequestTable extends _i1.Table {
   AIRecipeRequestTable({super.tableRelation})
-    : super(tableName: 'ai_recipe_requests') {
-    updateTable = AIRecipeRequestUpdateTable(this);
-    userId = _i1.ColumnInt(
+      : super(tableName: 'ai_recipe_requests') {
+    userId = ColumnInt(
       'userId',
       this,
     );
-    prompt = _i1.ColumnString(
+    prompt = ColumnString(
       'prompt',
       this,
     );
-    ingredients = _i1.ColumnSerializable<List<String>>(
+    ingredients = ColumnSerializable(
       'ingredients',
       this,
     );
-    dietaryRestrictions = _i1.ColumnSerializable<List<String>>(
+    dietaryRestrictions = ColumnSerializable(
       'dietaryRestrictions',
       this,
     );
-    cuisine = _i1.ColumnString(
+    cuisine = ColumnString(
       'cuisine',
       this,
     );
-    difficulty = _i1.ColumnEnum(
+    difficulty = ColumnEnum(
       'difficulty',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    maxDuration = _i1.ColumnInt(
+    maxDuration = ColumnInt(
       'maxDuration',
       this,
     );
-    servings = _i1.ColumnInt(
+    servings = ColumnInt(
       'servings',
       this,
     );
-    createdAt = _i1.ColumnDateTime(
+    createdAt = ColumnDateTime(
       'createdAt',
       this,
     );
-    status = _i1.ColumnEnum(
+    status = ColumnEnum(
       'status',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    generatedRecipeId = _i1.ColumnInt(
+    generatedRecipeId = ColumnInt(
       'generatedRecipeId',
       this,
     );
-    errorMessage = _i1.ColumnString(
+    errorMessage = ColumnString(
       'errorMessage',
       this,
     );
   }
 
-  late final AIRecipeRequestUpdateTable updateTable;
+  late final ColumnInt userId;
 
-  late final _i1.ColumnInt userId;
+  late final ColumnString prompt;
 
-  late final _i1.ColumnString prompt;
+  late final ColumnSerializable ingredients;
 
-  late final _i1.ColumnSerializable<List<String>> ingredients;
+  late final ColumnSerializable dietaryRestrictions;
 
-  late final _i1.ColumnSerializable<List<String>> dietaryRestrictions;
+  late final ColumnString cuisine;
 
-  late final _i1.ColumnString cuisine;
+  late final ColumnEnum<_i2.DifficultyLevel> difficulty;
 
-  late final _i1.ColumnEnum<_i2.DifficultyLevel> difficulty;
+  late final ColumnInt maxDuration;
 
-  late final _i1.ColumnInt maxDuration;
+  late final ColumnInt servings;
 
-  late final _i1.ColumnInt servings;
+  late final ColumnDateTime createdAt;
 
-  late final _i1.ColumnDateTime createdAt;
+  late final ColumnEnum<_i3.AIRequestStatus> status;
 
-  late final _i1.ColumnEnum<_i3.AIRequestStatus> status;
+  late final ColumnInt generatedRecipeId;
 
-  late final _i1.ColumnInt generatedRecipeId;
-
-  late final _i1.ColumnString errorMessage;
+  late final ColumnString errorMessage;
 
   @override
   List<_i1.Column> get columns => [
-    id,
-    userId,
-    prompt,
-    ingredients,
-    dietaryRestrictions,
-    cuisine,
-    difficulty,
-    maxDuration,
-    servings,
-    createdAt,
-    status,
-    generatedRecipeId,
-    errorMessage,
-  ];
+        id,
+        userId,
+        prompt,
+        ingredients,
+        dietaryRestrictions,
+        cuisine,
+        difficulty,
+        maxDuration,
+        servings,
+        createdAt,
+        status,
+        generatedRecipeId,
+        errorMessage,
+      ];
 }
 
 class AIRecipeRequestInclude extends _i1.IncludeObject {
   AIRecipeRequestInclude._();
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, Include?> get includes => {};
 
   @override
-  _i1.Table<int?> get table => AIRecipeRequest.t;
+  _i1.Table get table => AIRecipeRequest.t;
 }
 
 class AIRecipeRequestIncludeList extends _i1.IncludeList {
   AIRecipeRequestIncludeList._({
-    _i1.WhereExpressionBuilder<AIRecipeRequestTable>? where,
+    WhereExpressionBuilder<AIRecipeRequestTable>? where,
     super.limit,
     super.offset,
     super.orderBy,
@@ -479,14 +392,14 @@ class AIRecipeRequestIncludeList extends _i1.IncludeList {
     super.orderByList,
     super.include,
   }) {
-    super.where = where?.call(AIRecipeRequest.t);
+    // super.where = where?.call(AIRecipeRequest.t);
   }
 
   @override
-  Map<String, _i1.Include?> get includes => include?.includes ?? {};
+  Map<String, Include?> get includes => {} ?? {};
 
   @override
-  _i1.Table<int?> get table => AIRecipeRequest.t;
+  _i1.Table get table => AIRecipeRequest.t;
 }
 
 class AIRecipeRequestRepository {
@@ -515,14 +428,14 @@ class AIRecipeRequestRepository {
   /// );
   /// ```
   Future<List<AIRecipeRequest>> find(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<AIRecipeRequestTable>? where,
+    Session session, {
+    WhereExpressionBuilder<AIRecipeRequestTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<AIRecipeRequestTable>? orderBy,
+    OrderByBuilder<AIRecipeRequestTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<AIRecipeRequestTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<AIRecipeRequestTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.find<AIRecipeRequest>(
       where: where?.call(AIRecipeRequest.t),
@@ -553,13 +466,13 @@ class AIRecipeRequestRepository {
   /// );
   /// ```
   Future<AIRecipeRequest?> findFirstRow(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<AIRecipeRequestTable>? where,
+    Session session, {
+    WhereExpressionBuilder<AIRecipeRequestTable>? where,
     int? offset,
-    _i1.OrderByBuilder<AIRecipeRequestTable>? orderBy,
+    OrderByBuilder<AIRecipeRequestTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<AIRecipeRequestTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<AIRecipeRequestTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.findFirstRow<AIRecipeRequest>(
       where: where?.call(AIRecipeRequest.t),
@@ -573,9 +486,9 @@ class AIRecipeRequestRepository {
 
   /// Finds a single [AIRecipeRequest] by its [id] or null if no such row exists.
   Future<AIRecipeRequest?> findById(
-    _i1.Session session,
+    Session session,
     int id, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.findById<AIRecipeRequest>(
       id,
@@ -590,9 +503,9 @@ class AIRecipeRequestRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// insert, none of the rows will be inserted.
   Future<List<AIRecipeRequest>> insert(
-    _i1.Session session,
+    Session session,
     List<AIRecipeRequest> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insert<AIRecipeRequest>(
       rows,
@@ -604,9 +517,9 @@ class AIRecipeRequestRepository {
   ///
   /// The returned [AIRecipeRequest] will have its `id` field set.
   Future<AIRecipeRequest> insertRow(
-    _i1.Session session,
+    Session session,
     AIRecipeRequest row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insertRow<AIRecipeRequest>(
       row,
@@ -620,10 +533,10 @@ class AIRecipeRequestRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// update, none of the rows will be updated.
   Future<List<AIRecipeRequest>> update(
-    _i1.Session session,
+    Session session,
     List<AIRecipeRequest> rows, {
-    _i1.ColumnSelections<AIRecipeRequestTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<AIRecipeRequestTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.update<AIRecipeRequest>(
       rows,
@@ -636,10 +549,10 @@ class AIRecipeRequestRepository {
   /// Optionally, a list of [columns] can be provided to only update those
   /// columns. Defaults to all columns.
   Future<AIRecipeRequest> updateRow(
-    _i1.Session session,
+    Session session,
     AIRecipeRequest row, {
-    _i1.ColumnSelections<AIRecipeRequestTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<AIRecipeRequestTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.updateRow<AIRecipeRequest>(
       row,
@@ -648,55 +561,13 @@ class AIRecipeRequestRepository {
     );
   }
 
-  /// Updates a single [AIRecipeRequest] by its [id] with the specified [columnValues].
-  /// Returns the updated row or null if no row with the given id exists.
-  Future<AIRecipeRequest?> updateById(
-    _i1.Session session,
-    int id, {
-    required _i1.ColumnValueListBuilder<AIRecipeRequestUpdateTable>
-    columnValues,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateById<AIRecipeRequest>(
-      id,
-      columnValues: columnValues(AIRecipeRequest.t.updateTable),
-      transaction: transaction,
-    );
-  }
-
-  /// Updates all [AIRecipeRequest]s matching the [where] expression with the specified [columnValues].
-  /// Returns the list of updated rows.
-  Future<List<AIRecipeRequest>> updateWhere(
-    _i1.Session session, {
-    required _i1.ColumnValueListBuilder<AIRecipeRequestUpdateTable>
-    columnValues,
-    required _i1.WhereExpressionBuilder<AIRecipeRequestTable> where,
-    int? limit,
-    int? offset,
-    _i1.OrderByBuilder<AIRecipeRequestTable>? orderBy,
-    _i1.OrderByListBuilder<AIRecipeRequestTable>? orderByList,
-    bool orderDescending = false,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateWhere<AIRecipeRequest>(
-      columnValues: columnValues(AIRecipeRequest.t.updateTable),
-      where: where(AIRecipeRequest.t),
-      limit: limit,
-      offset: offset,
-      orderBy: orderBy?.call(AIRecipeRequest.t),
-      orderByList: orderByList?.call(AIRecipeRequest.t),
-      orderDescending: orderDescending,
-      transaction: transaction,
-    );
-  }
-
   /// Deletes all [AIRecipeRequest]s in the list and returns the deleted rows.
   /// This is an atomic operation, meaning that if one of the rows fail to
   /// be deleted, none of the rows will be deleted.
   Future<List<AIRecipeRequest>> delete(
-    _i1.Session session,
+    Session session,
     List<AIRecipeRequest> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.delete<AIRecipeRequest>(
       rows,
@@ -706,9 +577,9 @@ class AIRecipeRequestRepository {
 
   /// Deletes a single [AIRecipeRequest].
   Future<AIRecipeRequest> deleteRow(
-    _i1.Session session,
+    Session session,
     AIRecipeRequest row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.deleteRow<AIRecipeRequest>(
       row,
@@ -718,9 +589,9 @@ class AIRecipeRequestRepository {
 
   /// Deletes all rows matching the [where] expression.
   Future<List<AIRecipeRequest>> deleteWhere(
-    _i1.Session session, {
-    required _i1.WhereExpressionBuilder<AIRecipeRequestTable> where,
-    _i1.Transaction? transaction,
+    Session session, {
+    required WhereExpressionBuilder<AIRecipeRequestTable> where,
+    Transaction? transaction,
   }) async {
     return session.db.deleteWhere<AIRecipeRequest>(
       where: where(AIRecipeRequest.t),
@@ -731,10 +602,10 @@ class AIRecipeRequestRepository {
   /// Counts the number of rows matching the [where] expression. If omitted,
   /// will return the count of all rows in the table.
   Future<int> count(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<AIRecipeRequestTable>? where,
+    Session session, {
+    WhereExpressionBuilder<AIRecipeRequestTable>? where,
     int? limit,
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.count<AIRecipeRequest>(
       where: where?.call(AIRecipeRequest.t),

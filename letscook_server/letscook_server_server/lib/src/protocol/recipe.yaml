@@ -1,7 +1,6 @@
 class: Recipe
 table: recipes
 fields:
-  id: int?
   name: String
   description: String
   imageUrl: String?

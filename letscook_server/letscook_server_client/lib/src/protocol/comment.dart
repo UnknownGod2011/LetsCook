@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
@@ -47,12 +46,10 @@ abstract class Comment implements _i1.SerializableModel {
       recipeId: jsonSerialization['recipeId'] as int?,
       parentCommentId: jsonSerialization['parentCommentId'] as int?,
       content: jsonSerialization['content'] as String,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      updatedAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
       isActive: jsonSerialization['isActive'] as bool,
       likesCount: jsonSerialization['likesCount'] as int,
     );
@@ -99,7 +96,6 @@ abstract class Comment implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'Comment',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (postId != null) 'postId': postId,
@@ -134,17 +130,17 @@ class _CommentImpl extends Comment {
     required bool isActive,
     required int likesCount,
   }) : super._(
-         id: id,
-         authorId: authorId,
-         postId: postId,
-         recipeId: recipeId,
-         parentCommentId: parentCommentId,
-         content: content,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         isActive: isActive,
-         likesCount: likesCount,
-       );
+          id: id,
+          authorId: authorId,
+          postId: postId,
+          recipeId: recipeId,
+          parentCommentId: parentCommentId,
+          content: content,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          isActive: isActive,
+          likesCount: likesCount,
+        );
 
   /// Returns a shallow copy of this [Comment]
   /// with some or all fields replaced by the given arguments.
@@ -167,9 +163,8 @@ class _CommentImpl extends Comment {
       authorId: authorId ?? this.authorId,
       postId: postId is int? ? postId : this.postId,
       recipeId: recipeId is int? ? recipeId : this.recipeId,
-      parentCommentId: parentCommentId is int?
-          ? parentCommentId
-          : this.parentCommentId,
+      parentCommentId:
+          parentCommentId is int? ? parentCommentId : this.parentCommentId,
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

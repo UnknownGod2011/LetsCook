@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
@@ -19,27 +18,26 @@ enum AIRequestStatus implements _i1.SerializableModel {
   failed,
   cancelled;
 
-  static AIRequestStatus fromJson(String name) {
-    switch (name) {
-      case 'pending':
+  static AIRequestStatus fromJson(int index) {
+    switch (index) {
+      case 0:
         return AIRequestStatus.pending;
-      case 'processing':
+      case 1:
         return AIRequestStatus.processing;
-      case 'completed':
+      case 2:
         return AIRequestStatus.completed;
-      case 'failed':
+      case 3:
         return AIRequestStatus.failed;
-      case 'cancelled':
+      case 4:
         return AIRequestStatus.cancelled;
       default:
         throw ArgumentError(
-          'Value "$name" cannot be converted to "AIRequestStatus"',
-        );
+            'Value "$index" cannot be converted to "AIRequestStatus"');
     }
   }
 
   @override
-  String toJson() => name;
+  int toJson() => index;
 
   @override
   String toString() => name;

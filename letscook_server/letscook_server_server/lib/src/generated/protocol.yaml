@@ -3,16 +3,6 @@ auth:
   - signIn:
   - signOut:
   - getCurrentUser:
-emailIdp:
-  - login:
-  - startRegistration:
-  - verifyRegistrationCode:
-  - finishRegistration:
-  - startPasswordReset:
-  - verifyPasswordResetCode:
-  - finishPasswordReset:
-jwtRefresh:
-  - refreshAccessToken:
 user:
   - getCurrentUser:
   - updateProfile:

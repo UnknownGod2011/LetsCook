@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
@@ -18,25 +17,24 @@ enum RecipeSource implements _i1.SerializableModel {
   imported,
   curated;
 
-  static RecipeSource fromJson(String name) {
-    switch (name) {
-      case 'community':
+  static RecipeSource fromJson(int index) {
+    switch (index) {
+      case 0:
         return RecipeSource.community;
-      case 'ai_generated':
+      case 1:
         return RecipeSource.ai_generated;
-      case 'imported':
+      case 2:
         return RecipeSource.imported;
-      case 'curated':
+      case 3:
         return RecipeSource.curated;
       default:
         throw ArgumentError(
-          'Value "$name" cannot be converted to "RecipeSource"',
-        );
+            'Value "$index" cannot be converted to "RecipeSource"');
     }
   }
 
   @override
-  String toJson() => name;
+  int toJson() => index;
 
   @override
   String toString() => name;

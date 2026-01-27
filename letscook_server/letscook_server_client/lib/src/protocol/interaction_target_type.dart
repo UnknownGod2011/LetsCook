@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
@@ -17,23 +16,22 @@ enum InteractionTargetType implements _i1.SerializableModel {
   post,
   comment;
 
-  static InteractionTargetType fromJson(String name) {
-    switch (name) {
-      case 'recipe':
+  static InteractionTargetType fromJson(int index) {
+    switch (index) {
+      case 0:
         return InteractionTargetType.recipe;
-      case 'post':
+      case 1:
         return InteractionTargetType.post;
-      case 'comment':
+      case 2:
         return InteractionTargetType.comment;
       default:
         throw ArgumentError(
-          'Value "$name" cannot be converted to "InteractionTargetType"',
-        );
+            'Value "$index" cannot be converted to "InteractionTargetType"');
     }
   }
 
   @override
-  String toJson() => name;
+  int toJson() => index;
 
   @override
   String toString() => name;

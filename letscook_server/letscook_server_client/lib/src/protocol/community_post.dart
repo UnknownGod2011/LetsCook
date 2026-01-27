@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
@@ -51,12 +50,10 @@ abstract class CommunityPost implements _i1.SerializableModel {
       title: jsonSerialization['title'] as String,
       content: jsonSerialization['content'] as String?,
       imageUrl: jsonSerialization['imageUrl'] as String?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      updatedAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
       isActive: jsonSerialization['isActive'] as bool,
       likesCount: jsonSerialization['likesCount'] as int,
       commentsCount: jsonSerialization['commentsCount'] as int,
@@ -111,7 +108,6 @@ abstract class CommunityPost implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'CommunityPost',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (recipeId != null) 'recipeId': recipeId,
@@ -150,19 +146,19 @@ class _CommunityPostImpl extends CommunityPost {
     required int commentsCount,
     required int sharesCount,
   }) : super._(
-         id: id,
-         authorId: authorId,
-         recipeId: recipeId,
-         title: title,
-         content: content,
-         imageUrl: imageUrl,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         isActive: isActive,
-         likesCount: likesCount,
-         commentsCount: commentsCount,
-         sharesCount: sharesCount,
-       );
+          id: id,
+          authorId: authorId,
+          recipeId: recipeId,
+          title: title,
+          content: content,
+          imageUrl: imageUrl,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          isActive: isActive,
+          likesCount: likesCount,
+          commentsCount: commentsCount,
+          sharesCount: sharesCount,
+        );
 
   /// Returns a shallow copy of this [CommunityPost]
   /// with some or all fields replaced by the given arguments.

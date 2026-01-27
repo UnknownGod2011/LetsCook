@@ -1,7 +1,6 @@
 class: User
 table: users
 fields:
-  id: int?
   email: String
   name: String
   profileImageUrl: String?

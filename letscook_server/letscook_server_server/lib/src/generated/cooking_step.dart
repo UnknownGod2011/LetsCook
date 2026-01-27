@@ -7,11 +7,9 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i2;
 
 abstract class CookingStep
     implements _i1.SerializableModel, _i1.ProtocolSerialization {
@@ -38,14 +36,11 @@ abstract class CookingStep
       cookingTime: jsonSerialization['cookingTime'] == null
           ? null
           : _i1.DurationJsonExtension.fromJson(
-              jsonSerialization['cookingTime'],
-            ),
+              jsonSerialization['cookingTime']),
       temperature: jsonSerialization['temperature'] as String?,
-      equipment: jsonSerialization['equipment'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['equipment'],
-            ),
+      equipment: (jsonSerialization['equipment'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
     );
   }
 
@@ -72,30 +67,28 @@ abstract class CookingStep
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'CookingStep',
       'stepNumber': stepNumber,
       'instruction': instruction,
-      if (cookingTime != null) 'cookingTime': cookingTime?.toJson(),
+      if (cookingTime != null) 'cookingTime': cookingTime?.inMicroseconds,
       if (temperature != null) 'temperature': temperature,
-      if (equipment != null) 'equipment': equipment?.toJson(),
+      if (equipment != null) 'equipment': equipment,
     };
   }
 
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'CookingStep',
       'stepNumber': stepNumber,
       'instruction': instruction,
-      if (cookingTime != null) 'cookingTime': cookingTime?.toJson(),
+      if (cookingTime != null) 'cookingTime': cookingTime?.inMicroseconds,
       if (temperature != null) 'temperature': temperature,
-      if (equipment != null) 'equipment': equipment?.toJson(),
+      if (equipment != null) 'equipment': equipment,
     };
   }
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -109,12 +102,12 @@ class _CookingStepImpl extends CookingStep {
     String? temperature,
     List<String>? equipment,
   }) : super._(
-         stepNumber: stepNumber,
-         instruction: instruction,
-         cookingTime: cookingTime,
-         temperature: temperature,
-         equipment: equipment,
-       );
+          stepNumber: stepNumber,
+          instruction: instruction,
+          cookingTime: cookingTime,
+          temperature: temperature,
+          equipment: equipment,
+        );
 
   /// Returns a shallow copy of this [CookingStep]
   /// with some or all fields replaced by the given arguments.

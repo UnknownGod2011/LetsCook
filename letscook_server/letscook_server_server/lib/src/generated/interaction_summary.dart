@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
@@ -43,8 +42,7 @@ abstract class InteractionSummary
     return InteractionSummary(
       targetId: jsonSerialization['targetId'] as int,
       targetType: _i2.InteractionTargetType.fromJson(
-        (jsonSerialization['targetType'] as String),
-      ),
+          (jsonSerialization['targetType'] as int)),
       likes: jsonSerialization['likes'] as int,
       saves: jsonSerialization['saves'] as int,
       shares: jsonSerialization['shares'] as int,
@@ -90,7 +88,6 @@ abstract class InteractionSummary
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'InteractionSummary',
       'targetId': targetId,
       'targetType': targetType.toJson(),
       'likes': likes,
@@ -106,7 +103,6 @@ abstract class InteractionSummary
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'InteractionSummary',
       'targetId': targetId,
       'targetType': targetType.toJson(),
       'likes': likes,
@@ -121,7 +117,7 @@ abstract class InteractionSummary
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -137,16 +133,16 @@ class _InteractionSummaryImpl extends InteractionSummary {
     required bool userHasSaved,
     required bool userHasShared,
   }) : super._(
-         targetId: targetId,
-         targetType: targetType,
-         likes: likes,
-         saves: saves,
-         shares: shares,
-         comments: comments,
-         userHasLiked: userHasLiked,
-         userHasSaved: userHasSaved,
-         userHasShared: userHasShared,
-       );
+          targetId: targetId,
+          targetType: targetType,
+          likes: likes,
+          saves: saves,
+          shares: shares,
+          comments: comments,
+          userHasLiked: userHasLiked,
+          userHasSaved: userHasSaved,
+          userHasShared: userHasShared,
+        );
 
   /// Returns a shallow copy of this [InteractionSummary]
   /// with some or all fields replaced by the given arguments.

@@ -57,8 +57,8 @@ class UserEndpoint extends Endpoint {
         updatedAt: DateTime.now(),
       );
 
-      user = await User.db.updateRow(session, user);
-      return user;
+      final updatedUsers = await User.db.update(session, [user]);
+      return updatedUsers.first;
     } catch (e) {
       session.log('Update profile error: $e');
       return null;
@@ -95,8 +95,8 @@ class UserEndpoint extends Endpoint {
         updatedAt: DateTime.now(),
       );
 
-      user = await User.db.updateRow(session, user);
-      return user;
+      final updatedUsers = await User.db.update(session, [user]);
+      return updatedUsers.first;
     } catch (e) {
       session.log('Update preferences error: $e');
       return null;
@@ -133,8 +133,8 @@ class UserEndpoint extends Endpoint {
         updatedAt: DateTime.now(),
       );
 
-      user = await User.db.updateRow(session, user);
-      return user;
+      final updatedUsers = await User.db.update(session, [user]);
+      return updatedUsers.first;
     } catch (e) {
       session.log('Update subscription error: $e');
       return null;
@@ -167,7 +167,7 @@ class UserEndpoint extends Endpoint {
         updatedAt: DateTime.now(),
       );
 
-      await User.db.updateRow(session, updatedUser);
+      await User.db.update(session, [updatedUser]);
       return true;
     } catch (e) {
       session.log('Delete account error: $e');

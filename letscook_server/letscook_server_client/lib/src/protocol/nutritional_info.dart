@@ -7,11 +7,9 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i2;
 
 abstract class NutritionalInfo implements _i1.SerializableModel {
   NutritionalInfo._({
@@ -45,11 +43,9 @@ abstract class NutritionalInfo implements _i1.SerializableModel {
       fiber: (jsonSerialization['fiber'] as num?)?.toDouble(),
       sugar: (jsonSerialization['sugar'] as num?)?.toDouble(),
       sodium: (jsonSerialization['sodium'] as num?)?.toDouble(),
-      highlights: jsonSerialization['highlights'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['highlights'],
-            ),
+      highlights: (jsonSerialization['highlights'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
     );
   }
 
@@ -85,7 +81,6 @@ abstract class NutritionalInfo implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'NutritionalInfo',
       if (calories != null) 'calories': calories,
       if (protein != null) 'protein': protein,
       if (carbs != null) 'carbs': carbs,
@@ -116,15 +111,15 @@ class _NutritionalInfoImpl extends NutritionalInfo {
     double? sodium,
     List<String>? highlights,
   }) : super._(
-         calories: calories,
-         protein: protein,
-         carbs: carbs,
-         fat: fat,
-         fiber: fiber,
-         sugar: sugar,
-         sodium: sodium,
-         highlights: highlights,
-       );
+          calories: calories,
+          protein: protein,
+          carbs: carbs,
+          fat: fat,
+          fiber: fiber,
+          sugar: sugar,
+          sodium: sodium,
+          highlights: highlights,
+        );
 
   /// Returns a shallow copy of this [NutritionalInfo]
   /// with some or all fields replaced by the given arguments.

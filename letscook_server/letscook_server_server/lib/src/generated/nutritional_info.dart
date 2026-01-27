@@ -7,11 +7,9 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i2;
 
 abstract class NutritionalInfo
     implements _i1.SerializableModel, _i1.ProtocolSerialization {
@@ -46,11 +44,9 @@ abstract class NutritionalInfo
       fiber: (jsonSerialization['fiber'] as num?)?.toDouble(),
       sugar: (jsonSerialization['sugar'] as num?)?.toDouble(),
       sodium: (jsonSerialization['sodium'] as num?)?.toDouble(),
-      highlights: jsonSerialization['highlights'] == null
-          ? null
-          : _i2.Protocol().deserialize<List<String>>(
-              jsonSerialization['highlights'],
-            ),
+      highlights: (jsonSerialization['highlights'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
     );
   }
 
@@ -86,7 +82,6 @@ abstract class NutritionalInfo
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'NutritionalInfo',
       if (calories != null) 'calories': calories,
       if (protein != null) 'protein': protein,
       if (carbs != null) 'carbs': carbs,
@@ -94,14 +89,13 @@ abstract class NutritionalInfo
       if (fiber != null) 'fiber': fiber,
       if (sugar != null) 'sugar': sugar,
       if (sodium != null) 'sodium': sodium,
-      if (highlights != null) 'highlights': highlights?.toJson(),
+      if (highlights != null) 'highlights': highlights?.toIso8601String(),
     };
   }
 
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'NutritionalInfo',
       if (calories != null) 'calories': calories,
       if (protein != null) 'protein': protein,
       if (carbs != null) 'carbs': carbs,
@@ -109,13 +103,13 @@ abstract class NutritionalInfo
       if (fiber != null) 'fiber': fiber,
       if (sugar != null) 'sugar': sugar,
       if (sodium != null) 'sodium': sodium,
-      if (highlights != null) 'highlights': highlights?.toJson(),
+      if (highlights != null) 'highlights': highlights?.toIso8601String(),
     };
   }
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -132,15 +126,15 @@ class _NutritionalInfoImpl extends NutritionalInfo {
     double? sodium,
     List<String>? highlights,
   }) : super._(
-         calories: calories,
-         protein: protein,
-         carbs: carbs,
-         fat: fat,
-         fiber: fiber,
-         sugar: sugar,
-         sodium: sodium,
-         highlights: highlights,
-       );
+          calories: calories,
+          protein: protein,
+          carbs: carbs,
+          fat: fat,
+          fiber: fiber,
+          sugar: sugar,
+          sodium: sodium,
+          highlights: highlights,
+        );
 
   /// Returns a shallow copy of this [NutritionalInfo]
   /// with some or all fields replaced by the given arguments.

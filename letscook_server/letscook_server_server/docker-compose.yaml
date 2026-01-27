@@ -8,7 +8,6 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_DB: letscook_server
       POSTGRES_PASSWORD: "9F35gZZrupj96TiprYRy5qSyAO4dJbQb"
-      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - letscook_server_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,6 +15,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - serverpod_network
 
   redis:
     image: redis:6.2.6
@@ -29,6 +30,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - serverpod_network
+
+  serverpod:
+    build: .
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - SERVERPOD_MODE=development
+    networks:
+      - serverpod_network
+    restart: unless-stopped
 
   # Test services
   postgres_test:
@@ -54,3 +74,7 @@ services:
 volumes:
   letscook_server_data:
   letscook_server_test_data:
+
+networks:
+  serverpod_network:
+    driver: bridge

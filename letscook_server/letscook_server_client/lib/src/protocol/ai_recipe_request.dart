@@ -7,13 +7,11 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'difficulty_level.dart' as _i2;
 import 'ai_request_status.dart' as _i3;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i4;
 
 abstract class AIRecipeRequest implements _i1.SerializableModel {
   AIRecipeRequest._({
@@ -53,30 +51,23 @@ abstract class AIRecipeRequest implements _i1.SerializableModel {
       id: jsonSerialization['id'] as int?,
       userId: jsonSerialization['userId'] as int,
       prompt: jsonSerialization['prompt'] as String,
-      ingredients: jsonSerialization['ingredients'] == null
-          ? null
-          : _i4.Protocol().deserialize<List<String>>(
-              jsonSerialization['ingredients'],
-            ),
-      dietaryRestrictions: jsonSerialization['dietaryRestrictions'] == null
-          ? null
-          : _i4.Protocol().deserialize<List<String>>(
-              jsonSerialization['dietaryRestrictions'],
-            ),
+      ingredients: (jsonSerialization['ingredients'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
+      dietaryRestrictions: (jsonSerialization['dietaryRestrictions'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
       cuisine: jsonSerialization['cuisine'] as String?,
       difficulty: jsonSerialization['difficulty'] == null
           ? null
           : _i2.DifficultyLevel.fromJson(
-              (jsonSerialization['difficulty'] as String),
-            ),
+              (jsonSerialization['difficulty'] as int)),
       maxDuration: jsonSerialization['maxDuration'] as int?,
       servings: jsonSerialization['servings'] as int?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      status: _i3.AIRequestStatus.fromJson(
-        (jsonSerialization['status'] as String),
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      status:
+          _i3.AIRequestStatus.fromJson((jsonSerialization['status'] as int)),
       generatedRecipeId: jsonSerialization['generatedRecipeId'] as int?,
       errorMessage: jsonSerialization['errorMessage'] as String?,
     );
@@ -132,7 +123,6 @@ abstract class AIRecipeRequest implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'AIRecipeRequest',
       if (id != null) 'id': id,
       'userId': userId,
       'prompt': prompt,
@@ -174,20 +164,20 @@ class _AIRecipeRequestImpl extends AIRecipeRequest {
     int? generatedRecipeId,
     String? errorMessage,
   }) : super._(
-         id: id,
-         userId: userId,
-         prompt: prompt,
-         ingredients: ingredients,
-         dietaryRestrictions: dietaryRestrictions,
-         cuisine: cuisine,
-         difficulty: difficulty,
-         maxDuration: maxDuration,
-         servings: servings,
-         createdAt: createdAt,
-         status: status,
-         generatedRecipeId: generatedRecipeId,
-         errorMessage: errorMessage,
-       );
+          id: id,
+          userId: userId,
+          prompt: prompt,
+          ingredients: ingredients,
+          dietaryRestrictions: dietaryRestrictions,
+          cuisine: cuisine,
+          difficulty: difficulty,
+          maxDuration: maxDuration,
+          servings: servings,
+          createdAt: createdAt,
+          status: status,
+          generatedRecipeId: generatedRecipeId,
+          errorMessage: errorMessage,
+        );
 
   /// Returns a shallow copy of this [AIRecipeRequest]
   /// with some or all fields replaced by the given arguments.
@@ -219,9 +209,8 @@ class _AIRecipeRequestImpl extends AIRecipeRequest {
           ? dietaryRestrictions
           : this.dietaryRestrictions?.map((e0) => e0).toList(),
       cuisine: cuisine is String? ? cuisine : this.cuisine,
-      difficulty: difficulty is _i2.DifficultyLevel?
-          ? difficulty
-          : this.difficulty,
+      difficulty:
+          difficulty is _i2.DifficultyLevel? ? difficulty : this.difficulty,
       maxDuration: maxDuration is int? ? maxDuration : this.maxDuration,
       servings: servings is int? ? servings : this.servings,
       createdAt: createdAt ?? this.createdAt,

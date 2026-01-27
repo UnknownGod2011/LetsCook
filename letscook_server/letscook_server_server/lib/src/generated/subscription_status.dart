@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
@@ -17,23 +16,22 @@ enum SubscriptionStatus implements _i1.SerializableModel {
   premium,
   lifetime;
 
-  static SubscriptionStatus fromJson(String name) {
-    switch (name) {
-      case 'free':
+  static SubscriptionStatus fromJson(int index) {
+    switch (index) {
+      case 0:
         return SubscriptionStatus.free;
-      case 'premium':
+      case 1:
         return SubscriptionStatus.premium;
-      case 'lifetime':
+      case 2:
         return SubscriptionStatus.lifetime;
       default:
         throw ArgumentError(
-          'Value "$name" cannot be converted to "SubscriptionStatus"',
-        );
+            'Value "$index" cannot be converted to "SubscriptionStatus"');
     }
   }
 
   @override
-  String toJson() => name;
+  int toJson() => index;
 
   @override
   String toString() => name;

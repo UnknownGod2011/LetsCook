@@ -1,7 +1,6 @@
 class: CommunityPost
 table: community_posts
 fields:
-  id: int?
   authorId: int
   recipeId: int?
   title: String

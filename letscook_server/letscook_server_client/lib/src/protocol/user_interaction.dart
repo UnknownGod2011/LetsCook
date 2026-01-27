@@ -7,13 +7,11 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'interaction_target_type.dart' as _i2;
 import 'interaction_type.dart' as _i3;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i4;
 
 abstract class UserInteraction implements _i1.SerializableModel {
   UserInteraction._({
@@ -42,17 +40,14 @@ abstract class UserInteraction implements _i1.SerializableModel {
       userId: jsonSerialization['userId'] as int,
       targetId: jsonSerialization['targetId'] as int,
       targetType: _i2.InteractionTargetType.fromJson(
-        (jsonSerialization['targetType'] as String),
-      ),
-      type: _i3.InteractionType.fromJson((jsonSerialization['type'] as String)),
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      metadata: jsonSerialization['metadata'] == null
-          ? null
-          : _i4.Protocol().deserialize<Map<String, String>>(
-              jsonSerialization['metadata'],
-            ),
+          (jsonSerialization['targetType'] as int)),
+      type: _i3.InteractionType.fromJson((jsonSerialization['type'] as int)),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      metadata: (jsonSerialization['metadata'] as Map?)?.map((k, v) => MapEntry(
+            k as String,
+            v as String,
+          )),
     );
   }
 
@@ -88,7 +83,6 @@ abstract class UserInteraction implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'UserInteraction',
       if (id != null) 'id': id,
       'userId': userId,
       'targetId': targetId,
@@ -117,14 +111,14 @@ class _UserInteractionImpl extends UserInteraction {
     required DateTime createdAt,
     Map<String, String>? metadata,
   }) : super._(
-         id: id,
-         userId: userId,
-         targetId: targetId,
-         targetType: targetType,
-         type: type,
-         createdAt: createdAt,
-         metadata: metadata,
-       );
+          id: id,
+          userId: userId,
+          targetId: targetId,
+          targetType: targetType,
+          type: type,
+          createdAt: createdAt,
+          metadata: metadata,
+        );
 
   /// Returns a shallow copy of this [UserInteraction]
   /// with some or all fields replaced by the given arguments.
@@ -148,15 +142,14 @@ class _UserInteractionImpl extends UserInteraction {
       createdAt: createdAt ?? this.createdAt,
       metadata: metadata is Map<String, String>?
           ? metadata
-          : this.metadata?.map(
-              (
+          : this.metadata?.map((
                 key0,
                 value0,
-              ) => MapEntry(
-                key0,
-                value0,
-              ),
-            ),
+              ) =>
+                  MapEntry(
+                    key0,
+                    value0,
+                  )),
     );
   }
 }

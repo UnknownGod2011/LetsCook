@@ -1,7 +1,6 @@
 class: Comment
 table: comments
 fields:
-  id: int?
   authorId: int
   postId: int?
   recipeId: int?

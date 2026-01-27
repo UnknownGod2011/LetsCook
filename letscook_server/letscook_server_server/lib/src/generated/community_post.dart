@@ -7,13 +7,14 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
+import 'package:serverpod/serverpod.dart' show Session, Transaction;
+import 'package:serverpod/database.dart';
 
 abstract class CommunityPost
-    implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
+    implements _i1.TableRow, _i1.ProtocolSerialization {
   CommunityPost._({
     this.id,
     required this.authorId,
@@ -52,12 +53,10 @@ abstract class CommunityPost
       title: jsonSerialization['title'] as String,
       content: jsonSerialization['content'] as String?,
       imageUrl: jsonSerialization['imageUrl'] as String?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
+      createdAt:
+          DateTime.parse(jsonSerialization['createdAt']),
+      updatedAt:
+          DateTime.parse(jsonSerialization['updatedAt']),
       isActive: jsonSerialization['isActive'] as bool,
       likesCount: jsonSerialization['likesCount'] as int,
       commentsCount: jsonSerialization['commentsCount'] as int,
@@ -95,7 +94,7 @@ abstract class CommunityPost
   int sharesCount;
 
   @override
-  _i1.Table<int?> get table => t;
+  _i1.Table get table => t;
 
   /// Returns a shallow copy of this [CommunityPost]
   /// with some or all fields replaced by the given arguments.
@@ -117,15 +116,14 @@ abstract class CommunityPost
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'CommunityPost',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (recipeId != null) 'recipeId': recipeId,
       'title': title,
       if (content != null) 'content': content,
       if (imageUrl != null) 'imageUrl': imageUrl,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'isActive': isActive,
       'likesCount': likesCount,
       'commentsCount': commentsCount,
@@ -136,15 +134,14 @@ abstract class CommunityPost
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'CommunityPost',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (recipeId != null) 'recipeId': recipeId,
       'title': title,
       if (content != null) 'content': content,
       if (imageUrl != null) 'imageUrl': imageUrl,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'isActive': isActive,
       'likesCount': likesCount,
       'commentsCount': commentsCount,
@@ -157,12 +154,12 @@ abstract class CommunityPost
   }
 
   static CommunityPostIncludeList includeList({
-    _i1.WhereExpressionBuilder<CommunityPostTable>? where,
+    WhereExpressionBuilder<CommunityPostTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<CommunityPostTable>? orderBy,
+    OrderByBuilder<CommunityPostTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommunityPostTable>? orderByList,
+    OrderByListBuilder<CommunityPostTable>? orderByList,
     CommunityPostInclude? include,
   }) {
     return CommunityPostIncludeList._(
@@ -178,7 +175,7 @@ abstract class CommunityPost
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -199,19 +196,19 @@ class _CommunityPostImpl extends CommunityPost {
     required int commentsCount,
     required int sharesCount,
   }) : super._(
-         id: id,
-         authorId: authorId,
-         recipeId: recipeId,
-         title: title,
-         content: content,
-         imageUrl: imageUrl,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         isActive: isActive,
-         likesCount: likesCount,
-         commentsCount: commentsCount,
-         sharesCount: sharesCount,
-       );
+          id: id,
+          authorId: authorId,
+          recipeId: recipeId,
+          title: title,
+          content: content,
+          imageUrl: imageUrl,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          isActive: isActive,
+          likesCount: likesCount,
+          commentsCount: commentsCount,
+          sharesCount: sharesCount,
+        );
 
   /// Returns a shallow copy of this [CommunityPost]
   /// with some or all fields replaced by the given arguments.
@@ -248,171 +245,107 @@ class _CommunityPostImpl extends CommunityPost {
   }
 }
 
-class CommunityPostUpdateTable extends _i1.UpdateTable<CommunityPostTable> {
-  CommunityPostUpdateTable(super.table);
-
-  _i1.ColumnValue<int, int> authorId(int value) => _i1.ColumnValue(
-    table.authorId,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> recipeId(int? value) => _i1.ColumnValue(
-    table.recipeId,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> title(String value) => _i1.ColumnValue(
-    table.title,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> content(String? value) => _i1.ColumnValue(
-    table.content,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> imageUrl(String? value) => _i1.ColumnValue(
-    table.imageUrl,
-    value,
-  );
-
-  _i1.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.createdAt,
-        value,
-      );
-
-  _i1.ColumnValue<DateTime, DateTime> updatedAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.updatedAt,
-        value,
-      );
-
-  _i1.ColumnValue<bool, bool> isActive(bool value) => _i1.ColumnValue(
-    table.isActive,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> likesCount(int value) => _i1.ColumnValue(
-    table.likesCount,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> commentsCount(int value) => _i1.ColumnValue(
-    table.commentsCount,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> sharesCount(int value) => _i1.ColumnValue(
-    table.sharesCount,
-    value,
-  );
-}
-
-class CommunityPostTable extends _i1.Table<int?> {
+class CommunityPostTable extends _i1.Table {
   CommunityPostTable({super.tableRelation})
-    : super(tableName: 'community_posts') {
-    updateTable = CommunityPostUpdateTable(this);
-    authorId = _i1.ColumnInt(
+      : super(tableName: 'community_posts') {
+    authorId = ColumnInt(
       'authorId',
       this,
     );
-    recipeId = _i1.ColumnInt(
+    recipeId = ColumnInt(
       'recipeId',
       this,
     );
-    title = _i1.ColumnString(
+    title = ColumnString(
       'title',
       this,
     );
-    content = _i1.ColumnString(
+    content = ColumnString(
       'content',
       this,
     );
-    imageUrl = _i1.ColumnString(
+    imageUrl = ColumnString(
       'imageUrl',
       this,
     );
-    createdAt = _i1.ColumnDateTime(
+    createdAt = ColumnDateTime(
       'createdAt',
       this,
     );
-    updatedAt = _i1.ColumnDateTime(
+    updatedAt = ColumnDateTime(
       'updatedAt',
       this,
     );
-    isActive = _i1.ColumnBool(
+    isActive = ColumnBool(
       'isActive',
       this,
     );
-    likesCount = _i1.ColumnInt(
+    likesCount = ColumnInt(
       'likesCount',
       this,
     );
-    commentsCount = _i1.ColumnInt(
+    commentsCount = ColumnInt(
       'commentsCount',
       this,
     );
-    sharesCount = _i1.ColumnInt(
+    sharesCount = ColumnInt(
       'sharesCount',
       this,
     );
   }
 
-  late final CommunityPostUpdateTable updateTable;
+  late final ColumnInt authorId;
 
-  late final _i1.ColumnInt authorId;
+  late final ColumnInt recipeId;
 
-  late final _i1.ColumnInt recipeId;
+  late final ColumnString title;
 
-  late final _i1.ColumnString title;
+  late final ColumnString content;
 
-  late final _i1.ColumnString content;
+  late final ColumnString imageUrl;
 
-  late final _i1.ColumnString imageUrl;
+  late final ColumnDateTime createdAt;
 
-  late final _i1.ColumnDateTime createdAt;
+  late final ColumnDateTime updatedAt;
 
-  late final _i1.ColumnDateTime updatedAt;
+  late final ColumnBool isActive;
 
-  late final _i1.ColumnBool isActive;
+  late final ColumnInt likesCount;
 
-  late final _i1.ColumnInt likesCount;
+  late final ColumnInt commentsCount;
 
-  late final _i1.ColumnInt commentsCount;
-
-  late final _i1.ColumnInt sharesCount;
+  late final ColumnInt sharesCount;
 
   @override
   List<_i1.Column> get columns => [
-    id,
-    authorId,
-    recipeId,
-    title,
-    content,
-    imageUrl,
-    createdAt,
-    updatedAt,
-    isActive,
-    likesCount,
-    commentsCount,
-    sharesCount,
-  ];
+        id,
+        authorId,
+        recipeId,
+        title,
+        content,
+        imageUrl,
+        createdAt,
+        updatedAt,
+        isActive,
+        likesCount,
+        commentsCount,
+        sharesCount,
+      ];
 }
 
 class CommunityPostInclude extends _i1.IncludeObject {
   CommunityPostInclude._();
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, Include?> get includes => {};
 
   @override
-  _i1.Table<int?> get table => CommunityPost.t;
+  _i1.Table get table => CommunityPost.t;
 }
 
 class CommunityPostIncludeList extends _i1.IncludeList {
   CommunityPostIncludeList._({
-    _i1.WhereExpressionBuilder<CommunityPostTable>? where,
+    WhereExpressionBuilder<CommunityPostTable>? where,
     super.limit,
     super.offset,
     super.orderBy,
@@ -420,14 +353,14 @@ class CommunityPostIncludeList extends _i1.IncludeList {
     super.orderByList,
     super.include,
   }) {
-    super.where = where?.call(CommunityPost.t);
+    // super.where = where?.call(CommunityPost.t);
   }
 
   @override
-  Map<String, _i1.Include?> get includes => include?.includes ?? {};
+  Map<String, Include?> get includes => {} ?? {};
 
   @override
-  _i1.Table<int?> get table => CommunityPost.t;
+  _i1.Table get table => CommunityPost.t;
 }
 
 class CommunityPostRepository {
@@ -456,14 +389,14 @@ class CommunityPostRepository {
   /// );
   /// ```
   Future<List<CommunityPost>> find(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommunityPostTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommunityPostTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<CommunityPostTable>? orderBy,
+    OrderByBuilder<CommunityPostTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommunityPostTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<CommunityPostTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.find<CommunityPost>(
       where: where?.call(CommunityPost.t),
@@ -494,13 +427,13 @@ class CommunityPostRepository {
   /// );
   /// ```
   Future<CommunityPost?> findFirstRow(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommunityPostTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommunityPostTable>? where,
     int? offset,
-    _i1.OrderByBuilder<CommunityPostTable>? orderBy,
+    OrderByBuilder<CommunityPostTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommunityPostTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<CommunityPostTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.findFirstRow<CommunityPost>(
       where: where?.call(CommunityPost.t),
@@ -514,9 +447,9 @@ class CommunityPostRepository {
 
   /// Finds a single [CommunityPost] by its [id] or null if no such row exists.
   Future<CommunityPost?> findById(
-    _i1.Session session,
+    Session session,
     int id, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.findById<CommunityPost>(
       id,
@@ -531,9 +464,9 @@ class CommunityPostRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// insert, none of the rows will be inserted.
   Future<List<CommunityPost>> insert(
-    _i1.Session session,
+    Session session,
     List<CommunityPost> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insert<CommunityPost>(
       rows,
@@ -545,9 +478,9 @@ class CommunityPostRepository {
   ///
   /// The returned [CommunityPost] will have its `id` field set.
   Future<CommunityPost> insertRow(
-    _i1.Session session,
+    Session session,
     CommunityPost row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insertRow<CommunityPost>(
       row,
@@ -561,10 +494,10 @@ class CommunityPostRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// update, none of the rows will be updated.
   Future<List<CommunityPost>> update(
-    _i1.Session session,
+    Session session,
     List<CommunityPost> rows, {
-    _i1.ColumnSelections<CommunityPostTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<CommunityPostTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.update<CommunityPost>(
       rows,
@@ -577,10 +510,10 @@ class CommunityPostRepository {
   /// Optionally, a list of [columns] can be provided to only update those
   /// columns. Defaults to all columns.
   Future<CommunityPost> updateRow(
-    _i1.Session session,
+    Session session,
     CommunityPost row, {
-    _i1.ColumnSelections<CommunityPostTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<CommunityPostTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.updateRow<CommunityPost>(
       row,
@@ -589,53 +522,13 @@ class CommunityPostRepository {
     );
   }
 
-  /// Updates a single [CommunityPost] by its [id] with the specified [columnValues].
-  /// Returns the updated row or null if no row with the given id exists.
-  Future<CommunityPost?> updateById(
-    _i1.Session session,
-    int id, {
-    required _i1.ColumnValueListBuilder<CommunityPostUpdateTable> columnValues,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateById<CommunityPost>(
-      id,
-      columnValues: columnValues(CommunityPost.t.updateTable),
-      transaction: transaction,
-    );
-  }
-
-  /// Updates all [CommunityPost]s matching the [where] expression with the specified [columnValues].
-  /// Returns the list of updated rows.
-  Future<List<CommunityPost>> updateWhere(
-    _i1.Session session, {
-    required _i1.ColumnValueListBuilder<CommunityPostUpdateTable> columnValues,
-    required _i1.WhereExpressionBuilder<CommunityPostTable> where,
-    int? limit,
-    int? offset,
-    _i1.OrderByBuilder<CommunityPostTable>? orderBy,
-    _i1.OrderByListBuilder<CommunityPostTable>? orderByList,
-    bool orderDescending = false,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateWhere<CommunityPost>(
-      columnValues: columnValues(CommunityPost.t.updateTable),
-      where: where(CommunityPost.t),
-      limit: limit,
-      offset: offset,
-      orderBy: orderBy?.call(CommunityPost.t),
-      orderByList: orderByList?.call(CommunityPost.t),
-      orderDescending: orderDescending,
-      transaction: transaction,
-    );
-  }
-
   /// Deletes all [CommunityPost]s in the list and returns the deleted rows.
   /// This is an atomic operation, meaning that if one of the rows fail to
   /// be deleted, none of the rows will be deleted.
   Future<List<CommunityPost>> delete(
-    _i1.Session session,
+    Session session,
     List<CommunityPost> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.delete<CommunityPost>(
       rows,
@@ -645,9 +538,9 @@ class CommunityPostRepository {
 
   /// Deletes a single [CommunityPost].
   Future<CommunityPost> deleteRow(
-    _i1.Session session,
+    Session session,
     CommunityPost row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.deleteRow<CommunityPost>(
       row,
@@ -657,9 +550,9 @@ class CommunityPostRepository {
 
   /// Deletes all rows matching the [where] expression.
   Future<List<CommunityPost>> deleteWhere(
-    _i1.Session session, {
-    required _i1.WhereExpressionBuilder<CommunityPostTable> where,
-    _i1.Transaction? transaction,
+    Session session, {
+    required WhereExpressionBuilder<CommunityPostTable> where,
+    Transaction? transaction,
   }) async {
     return session.db.deleteWhere<CommunityPost>(
       where: where(CommunityPost.t),
@@ -670,10 +563,10 @@ class CommunityPostRepository {
   /// Counts the number of rows matching the [where] expression. If omitted,
   /// will return the count of all rows in the table.
   Future<int> count(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommunityPostTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommunityPostTable>? where,
     int? limit,
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.count<CommunityPost>(
       where: where?.call(CommunityPost.t),

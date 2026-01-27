@@ -407,7 +407,7 @@ The grocery list should contain simplified ingredient names suitable for shoppin
       // If no nutritional info was parsed, estimate based on ingredients
       if (calories == 250 && protein == 15.0) {
         final estimatedNutrition = _estimateNutritionFromIngredients(ingredients, servings);
-        calories = estimatedNutrition['calories'] ?? calories;
+        calories = (estimatedNutrition['calories'] ?? calories.toDouble()).toInt();
         protein = estimatedNutrition['protein'] ?? protein;
         carbs = estimatedNutrition['carbs'] ?? carbs;
         fat = estimatedNutrition['fat'] ?? fat;
@@ -558,7 +558,7 @@ The grocery list should contain simplified ingredient names suitable for shoppin
       // If no nutritional info was parsed, estimate based on ingredients
       if (calories == 250 && protein == 15.0) {
         final estimatedNutrition = _estimateNutritionFromIngredients(ingredients, servings);
-        calories = estimatedNutrition['calories']?.toInt() ?? calories;
+        calories = (estimatedNutrition['calories'] ?? calories.toDouble()).toInt();
         protein = estimatedNutrition['protein'] ?? protein;
         carbs = estimatedNutrition['carbs'] ?? carbs;
         fat = estimatedNutrition['fat'] ?? fat;

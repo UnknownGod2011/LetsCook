@@ -23,8 +23,11 @@ class AILimitService {
   
   /// Check if user can generate an AI recipe
   Future<bool> canGenerateAIRecipe() async {
+    // Always check current subscription status
+    final isPremium = await _revenueCatService.hasProEntitlement();
+    
     // Premium users have unlimited generations
-    if (_revenueCatService.isPremiumUser) {
+    if (isPremium) {
       return true;
     }
     
@@ -34,8 +37,11 @@ class AILimitService {
   
   /// Increment AI generation count
   Future<void> incrementGenerationCount() async {
+    // Always check current subscription status
+    final isPremium = await _revenueCatService.hasProEntitlement();
+    
     // Don't count for premium users
-    if (_revenueCatService.isPremiumUser) {
+    if (isPremium) {
       return;
     }
     
@@ -47,8 +53,11 @@ class AILimitService {
   
   /// Get remaining AI generations for today
   Future<int> getRemainingGenerations() async {
+    // Always check current subscription status
+    final isPremium = await _revenueCatService.hasProEntitlement();
+    
     // Premium users have unlimited
-    if (_revenueCatService.isPremiumUser) {
+    if (isPremium) {
       return -1; // Indicates unlimited
     }
     
@@ -87,14 +96,16 @@ class AILimitService {
   
   /// Get usage statistics
   Future<Map<String, dynamic>> getUsageStats() async {
+    // Always check current subscription status
+    final isPremium = await _revenueCatService.hasProEntitlement();
+    
     final todayGenerations = await getTodayGenerations();
-    final remainingGenerations = await getRemainingGenerations();
-    final limit = getGenerationLimit();
-    final isPremium = _revenueCatService.isPremiumUser;
+    final remainingGenerations = isPremium ? -1 : await getRemainingGenerations();
+    final limit = isPremium ? -1 : RevenueCatService.freeUserAIGenerationsPerDay;
     
     return {
       'todayGenerations': todayGenerations,
-      'remainingGenerations': remainingGenerations,
+      'remainingGenerations': isPremium ? 999 : remainingGenerations, // Show 999 for premium users in UI
       'dailyLimit': limit,
       'isPremiumUser': isPremium,
       'hasUnlimitedAccess': isPremium,
@@ -104,7 +115,10 @@ class AILimitService {
   
   /// Check if user has hit the daily limit
   Future<bool> hasHitDailyLimit() async {
-    if (_revenueCatService.isPremiumUser) {
+    // Always check current subscription status
+    final isPremium = await _revenueCatService.hasProEntitlement();
+    
+    if (isPremium) {
       return false;
     }
     

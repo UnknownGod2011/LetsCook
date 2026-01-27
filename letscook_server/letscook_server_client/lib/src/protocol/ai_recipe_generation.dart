@@ -7,14 +7,12 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'difficulty_level.dart' as _i2;
 import 'recipe.dart' as _i3;
 import 'ai_request_status.dart' as _i4;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i5;
 
 abstract class AIRecipeGeneration implements _i1.SerializableModel {
   AIRecipeGeneration._({
@@ -56,41 +54,32 @@ abstract class AIRecipeGeneration implements _i1.SerializableModel {
       id: jsonSerialization['id'] as String,
       userId: jsonSerialization['userId'] as int,
       prompt: jsonSerialization['prompt'] as String,
-      ingredients: jsonSerialization['ingredients'] == null
-          ? null
-          : _i5.Protocol().deserialize<List<String>>(
-              jsonSerialization['ingredients'],
-            ),
-      dietaryRestrictions: jsonSerialization['dietaryRestrictions'] == null
-          ? null
-          : _i5.Protocol().deserialize<List<String>>(
-              jsonSerialization['dietaryRestrictions'],
-            ),
+      ingredients: (jsonSerialization['ingredients'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
+      dietaryRestrictions: (jsonSerialization['dietaryRestrictions'] as List?)
+          ?.map((e) => e as String)
+          .toList(),
       cuisine: jsonSerialization['cuisine'] as String?,
       difficulty: jsonSerialization['difficulty'] == null
           ? null
           : _i2.DifficultyLevel.fromJson(
-              (jsonSerialization['difficulty'] as String),
-            ),
+              (jsonSerialization['difficulty'] as int)),
       maxDuration: jsonSerialization['maxDuration'] as int?,
       servings: jsonSerialization['servings'] as int?,
       generatedRecipe: jsonSerialization['generatedRecipe'] == null
           ? null
-          : _i5.Protocol().deserialize<_i3.Recipe>(
-              jsonSerialization['generatedRecipe'],
-            ),
-      status: _i4.AIRequestStatus.fromJson(
-        (jsonSerialization['status'] as String),
-      ),
+          : _i3.Recipe.fromJson(
+              (jsonSerialization['generatedRecipe'] as Map<String, dynamic>)),
+      status:
+          _i4.AIRequestStatus.fromJson((jsonSerialization['status'] as int)),
       errorMessage: jsonSerialization['errorMessage'] as String?,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
       completedAt: jsonSerialization['completedAt'] == null
           ? null
           : _i1.DateTimeJsonExtension.fromJson(
-              jsonSerialization['completedAt'],
-            ),
+              jsonSerialization['completedAt']),
     );
   }
 
@@ -144,7 +133,6 @@ abstract class AIRecipeGeneration implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'AIRecipeGeneration',
       'id': id,
       'userId': userId,
       'prompt': prompt,
@@ -188,21 +176,21 @@ class _AIRecipeGenerationImpl extends AIRecipeGeneration {
     required DateTime createdAt,
     DateTime? completedAt,
   }) : super._(
-         id: id,
-         userId: userId,
-         prompt: prompt,
-         ingredients: ingredients,
-         dietaryRestrictions: dietaryRestrictions,
-         cuisine: cuisine,
-         difficulty: difficulty,
-         maxDuration: maxDuration,
-         servings: servings,
-         generatedRecipe: generatedRecipe,
-         status: status,
-         errorMessage: errorMessage,
-         createdAt: createdAt,
-         completedAt: completedAt,
-       );
+          id: id,
+          userId: userId,
+          prompt: prompt,
+          ingredients: ingredients,
+          dietaryRestrictions: dietaryRestrictions,
+          cuisine: cuisine,
+          difficulty: difficulty,
+          maxDuration: maxDuration,
+          servings: servings,
+          generatedRecipe: generatedRecipe,
+          status: status,
+          errorMessage: errorMessage,
+          createdAt: createdAt,
+          completedAt: completedAt,
+        );
 
   /// Returns a shallow copy of this [AIRecipeGeneration]
   /// with some or all fields replaced by the given arguments.
@@ -235,9 +223,8 @@ class _AIRecipeGenerationImpl extends AIRecipeGeneration {
           ? dietaryRestrictions
           : this.dietaryRestrictions?.map((e0) => e0).toList(),
       cuisine: cuisine is String? ? cuisine : this.cuisine,
-      difficulty: difficulty is _i2.DifficultyLevel?
-          ? difficulty
-          : this.difficulty,
+      difficulty:
+          difficulty is _i2.DifficultyLevel? ? difficulty : this.difficulty,
       maxDuration: maxDuration is int? ? maxDuration : this.maxDuration,
       servings: servings is int? ? servings : this.servings,
       generatedRecipe: generatedRecipe is _i3.Recipe?

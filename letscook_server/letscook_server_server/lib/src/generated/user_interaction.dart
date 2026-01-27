@@ -7,16 +7,16 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
+import 'package:serverpod/serverpod.dart' show Session, Transaction;
+import 'package:serverpod/database.dart';
 import 'interaction_target_type.dart' as _i2;
 import 'interaction_type.dart' as _i3;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i4;
 
 abstract class UserInteraction
-    implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
+    implements _i1.TableRow, _i1.ProtocolSerialization {
   UserInteraction._({
     this.id,
     required this.userId,
@@ -43,17 +43,14 @@ abstract class UserInteraction
       userId: jsonSerialization['userId'] as int,
       targetId: jsonSerialization['targetId'] as int,
       targetType: _i2.InteractionTargetType.fromJson(
-        (jsonSerialization['targetType'] as String),
-      ),
-      type: _i3.InteractionType.fromJson((jsonSerialization['type'] as String)),
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      metadata: jsonSerialization['metadata'] == null
-          ? null
-          : _i4.Protocol().deserialize<Map<String, String>>(
-              jsonSerialization['metadata'],
-            ),
+          (jsonSerialization['targetType'] as int)),
+      type: _i3.InteractionType.fromJson((jsonSerialization['type'] as int)),
+      createdAt:
+          DateTime.parse(jsonSerialization['createdAt']),
+      metadata: (jsonSerialization['metadata'] as Map?)?.map((k, v) => MapEntry(
+            k as String,
+            v as String,
+          )),
     );
   }
 
@@ -77,7 +74,7 @@ abstract class UserInteraction
   Map<String, String>? metadata;
 
   @override
-  _i1.Table<int?> get table => t;
+  _i1.Table get table => t;
 
   /// Returns a shallow copy of this [UserInteraction]
   /// with some or all fields replaced by the given arguments.
@@ -94,28 +91,26 @@ abstract class UserInteraction
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'UserInteraction',
       if (id != null) 'id': id,
       'userId': userId,
       'targetId': targetId,
       'targetType': targetType.toJson(),
-      'type': type.toJson(),
-      'createdAt': createdAt.toJson(),
-      if (metadata != null) 'metadata': metadata?.toJson(),
+      'type': type.toIso8601String(),
+      'createdAt': createdAt.toIso8601String(),
+      if (metadata != null) 'metadata': metadata?.toIso8601String(),
     };
   }
 
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'UserInteraction',
       if (id != null) 'id': id,
       'userId': userId,
       'targetId': targetId,
       'targetType': targetType.toJson(),
-      'type': type.toJson(),
-      'createdAt': createdAt.toJson(),
-      if (metadata != null) 'metadata': metadata?.toJson(),
+      'type': type.toIso8601String(),
+      'createdAt': createdAt.toIso8601String(),
+      if (metadata != null) 'metadata': metadata?.toIso8601String(),
     };
   }
 
@@ -124,12 +119,12 @@ abstract class UserInteraction
   }
 
   static UserInteractionIncludeList includeList({
-    _i1.WhereExpressionBuilder<UserInteractionTable>? where,
+    WhereExpressionBuilder<UserInteractionTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<UserInteractionTable>? orderBy,
+    OrderByBuilder<UserInteractionTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<UserInteractionTable>? orderByList,
+    OrderByListBuilder<UserInteractionTable>? orderByList,
     UserInteractionInclude? include,
   }) {
     return UserInteractionIncludeList._(
@@ -145,7 +140,7 @@ abstract class UserInteraction
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -161,14 +156,14 @@ class _UserInteractionImpl extends UserInteraction {
     required DateTime createdAt,
     Map<String, String>? metadata,
   }) : super._(
-         id: id,
-         userId: userId,
-         targetId: targetId,
-         targetType: targetType,
-         type: type,
-         createdAt: createdAt,
-         metadata: metadata,
-       );
+          id: id,
+          userId: userId,
+          targetId: targetId,
+          targetType: targetType,
+          type: type,
+          createdAt: createdAt,
+          metadata: metadata,
+        );
 
   /// Returns a shallow copy of this [UserInteraction]
   /// with some or all fields replaced by the given arguments.
@@ -192,130 +187,86 @@ class _UserInteractionImpl extends UserInteraction {
       createdAt: createdAt ?? this.createdAt,
       metadata: metadata is Map<String, String>?
           ? metadata
-          : this.metadata?.map(
-              (
+          : this.metadata?.map((
                 key0,
                 value0,
-              ) => MapEntry(
-                key0,
-                value0,
-              ),
-            ),
+              ) =>
+                  MapEntry(
+                    key0,
+                    value0,
+                  )),
     );
   }
 }
 
-class UserInteractionUpdateTable extends _i1.UpdateTable<UserInteractionTable> {
-  UserInteractionUpdateTable(super.table);
-
-  _i1.ColumnValue<int, int> userId(int value) => _i1.ColumnValue(
-    table.userId,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> targetId(int value) => _i1.ColumnValue(
-    table.targetId,
-    value,
-  );
-
-  _i1.ColumnValue<_i2.InteractionTargetType, _i2.InteractionTargetType>
-  targetType(_i2.InteractionTargetType value) => _i1.ColumnValue(
-    table.targetType,
-    value,
-  );
-
-  _i1.ColumnValue<_i3.InteractionType, _i3.InteractionType> type(
-    _i3.InteractionType value,
-  ) => _i1.ColumnValue(
-    table.type,
-    value,
-  );
-
-  _i1.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.createdAt,
-        value,
-      );
-
-  _i1.ColumnValue<Map<String, String>, Map<String, String>> metadata(
-    Map<String, String>? value,
-  ) => _i1.ColumnValue(
-    table.metadata,
-    value,
-  );
-}
-
-class UserInteractionTable extends _i1.Table<int?> {
+class UserInteractionTable extends _i1.Table {
   UserInteractionTable({super.tableRelation})
-    : super(tableName: 'user_interactions') {
-    updateTable = UserInteractionUpdateTable(this);
-    userId = _i1.ColumnInt(
+      : super(tableName: 'user_interactions') {
+    userId = ColumnInt(
       'userId',
       this,
     );
-    targetId = _i1.ColumnInt(
+    targetId = ColumnInt(
       'targetId',
       this,
     );
-    targetType = _i1.ColumnEnum(
+    targetType = ColumnEnum(
       'targetType',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    type = _i1.ColumnEnum(
+    type = ColumnEnum(
       'type',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    createdAt = _i1.ColumnDateTime(
+    createdAt = ColumnDateTime(
       'createdAt',
       this,
     );
-    metadata = _i1.ColumnSerializable<Map<String, String>>(
+    metadata = ColumnSerializable(
       'metadata',
       this,
     );
   }
 
-  late final UserInteractionUpdateTable updateTable;
+  late final ColumnInt userId;
 
-  late final _i1.ColumnInt userId;
+  late final ColumnInt targetId;
 
-  late final _i1.ColumnInt targetId;
+  late final ColumnEnum<_i2.InteractionTargetType> targetType;
 
-  late final _i1.ColumnEnum<_i2.InteractionTargetType> targetType;
+  late final ColumnEnum<_i3.InteractionType> type;
 
-  late final _i1.ColumnEnum<_i3.InteractionType> type;
+  late final ColumnDateTime createdAt;
 
-  late final _i1.ColumnDateTime createdAt;
-
-  late final _i1.ColumnSerializable<Map<String, String>> metadata;
+  late final ColumnSerializable metadata;
 
   @override
   List<_i1.Column> get columns => [
-    id,
-    userId,
-    targetId,
-    targetType,
-    type,
-    createdAt,
-    metadata,
-  ];
+        id,
+        userId,
+        targetId,
+        targetType,
+        type,
+        createdAt,
+        metadata,
+      ];
 }
 
 class UserInteractionInclude extends _i1.IncludeObject {
   UserInteractionInclude._();
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, Include?> get includes => {};
 
   @override
-  _i1.Table<int?> get table => UserInteraction.t;
+  _i1.Table get table => UserInteraction.t;
 }
 
 class UserInteractionIncludeList extends _i1.IncludeList {
   UserInteractionIncludeList._({
-    _i1.WhereExpressionBuilder<UserInteractionTable>? where,
+    WhereExpressionBuilder<UserInteractionTable>? where,
     super.limit,
     super.offset,
     super.orderBy,
@@ -323,14 +274,14 @@ class UserInteractionIncludeList extends _i1.IncludeList {
     super.orderByList,
     super.include,
   }) {
-    super.where = where?.call(UserInteraction.t);
+    // super.where = where?.call(UserInteraction.t);
   }
 
   @override
-  Map<String, _i1.Include?> get includes => include?.includes ?? {};
+  Map<String, Include?> get includes => {} ?? {};
 
   @override
-  _i1.Table<int?> get table => UserInteraction.t;
+  _i1.Table get table => UserInteraction.t;
 }
 
 class UserInteractionRepository {
@@ -359,14 +310,14 @@ class UserInteractionRepository {
   /// );
   /// ```
   Future<List<UserInteraction>> find(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<UserInteractionTable>? where,
+    Session session, {
+    WhereExpressionBuilder<UserInteractionTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<UserInteractionTable>? orderBy,
+    OrderByBuilder<UserInteractionTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<UserInteractionTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<UserInteractionTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.find<UserInteraction>(
       where: where?.call(UserInteraction.t),
@@ -397,13 +348,13 @@ class UserInteractionRepository {
   /// );
   /// ```
   Future<UserInteraction?> findFirstRow(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<UserInteractionTable>? where,
+    Session session, {
+    WhereExpressionBuilder<UserInteractionTable>? where,
     int? offset,
-    _i1.OrderByBuilder<UserInteractionTable>? orderBy,
+    OrderByBuilder<UserInteractionTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<UserInteractionTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<UserInteractionTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.findFirstRow<UserInteraction>(
       where: where?.call(UserInteraction.t),
@@ -417,9 +368,9 @@ class UserInteractionRepository {
 
   /// Finds a single [UserInteraction] by its [id] or null if no such row exists.
   Future<UserInteraction?> findById(
-    _i1.Session session,
+    Session session,
     int id, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.findById<UserInteraction>(
       id,
@@ -434,9 +385,9 @@ class UserInteractionRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// insert, none of the rows will be inserted.
   Future<List<UserInteraction>> insert(
-    _i1.Session session,
+    Session session,
     List<UserInteraction> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insert<UserInteraction>(
       rows,
@@ -448,9 +399,9 @@ class UserInteractionRepository {
   ///
   /// The returned [UserInteraction] will have its `id` field set.
   Future<UserInteraction> insertRow(
-    _i1.Session session,
+    Session session,
     UserInteraction row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insertRow<UserInteraction>(
       row,
@@ -464,10 +415,10 @@ class UserInteractionRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// update, none of the rows will be updated.
   Future<List<UserInteraction>> update(
-    _i1.Session session,
+    Session session,
     List<UserInteraction> rows, {
-    _i1.ColumnSelections<UserInteractionTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<UserInteractionTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.update<UserInteraction>(
       rows,
@@ -480,10 +431,10 @@ class UserInteractionRepository {
   /// Optionally, a list of [columns] can be provided to only update those
   /// columns. Defaults to all columns.
   Future<UserInteraction> updateRow(
-    _i1.Session session,
+    Session session,
     UserInteraction row, {
-    _i1.ColumnSelections<UserInteractionTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<UserInteractionTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.updateRow<UserInteraction>(
       row,
@@ -492,55 +443,13 @@ class UserInteractionRepository {
     );
   }
 
-  /// Updates a single [UserInteraction] by its [id] with the specified [columnValues].
-  /// Returns the updated row or null if no row with the given id exists.
-  Future<UserInteraction?> updateById(
-    _i1.Session session,
-    int id, {
-    required _i1.ColumnValueListBuilder<UserInteractionUpdateTable>
-    columnValues,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateById<UserInteraction>(
-      id,
-      columnValues: columnValues(UserInteraction.t.updateTable),
-      transaction: transaction,
-    );
-  }
-
-  /// Updates all [UserInteraction]s matching the [where] expression with the specified [columnValues].
-  /// Returns the list of updated rows.
-  Future<List<UserInteraction>> updateWhere(
-    _i1.Session session, {
-    required _i1.ColumnValueListBuilder<UserInteractionUpdateTable>
-    columnValues,
-    required _i1.WhereExpressionBuilder<UserInteractionTable> where,
-    int? limit,
-    int? offset,
-    _i1.OrderByBuilder<UserInteractionTable>? orderBy,
-    _i1.OrderByListBuilder<UserInteractionTable>? orderByList,
-    bool orderDescending = false,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateWhere<UserInteraction>(
-      columnValues: columnValues(UserInteraction.t.updateTable),
-      where: where(UserInteraction.t),
-      limit: limit,
-      offset: offset,
-      orderBy: orderBy?.call(UserInteraction.t),
-      orderByList: orderByList?.call(UserInteraction.t),
-      orderDescending: orderDescending,
-      transaction: transaction,
-    );
-  }
-
   /// Deletes all [UserInteraction]s in the list and returns the deleted rows.
   /// This is an atomic operation, meaning that if one of the rows fail to
   /// be deleted, none of the rows will be deleted.
   Future<List<UserInteraction>> delete(
-    _i1.Session session,
+    Session session,
     List<UserInteraction> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.delete<UserInteraction>(
       rows,
@@ -550,9 +459,9 @@ class UserInteractionRepository {
 
   /// Deletes a single [UserInteraction].
   Future<UserInteraction> deleteRow(
-    _i1.Session session,
+    Session session,
     UserInteraction row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.deleteRow<UserInteraction>(
       row,
@@ -562,9 +471,9 @@ class UserInteractionRepository {
 
   /// Deletes all rows matching the [where] expression.
   Future<List<UserInteraction>> deleteWhere(
-    _i1.Session session, {
-    required _i1.WhereExpressionBuilder<UserInteractionTable> where,
-    _i1.Transaction? transaction,
+    Session session, {
+    required WhereExpressionBuilder<UserInteractionTable> where,
+    Transaction? transaction,
   }) async {
     return session.db.deleteWhere<UserInteraction>(
       where: where(UserInteraction.t),
@@ -575,10 +484,10 @@ class UserInteractionRepository {
   /// Counts the number of rows matching the [where] expression. If omitted,
   /// will return the count of all rows in the table.
   Future<int> count(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<UserInteractionTable>? where,
+    Session session, {
+    WhereExpressionBuilder<UserInteractionTable>? where,
     int? limit,
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.count<UserInteraction>(
       where: where?.call(UserInteraction.t),

@@ -7,17 +7,17 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
+import 'package:serverpod/serverpod.dart' show Session, Transaction;
+import 'package:serverpod/database.dart';
 import 'cooking_step.dart' as _i2;
 import 'nutritional_info.dart' as _i3;
 import 'difficulty_level.dart' as _i4;
 import 'recipe_source.dart' as _i5;
-import 'package:letscook_server_server/src/generated/protocol.dart' as _i6;
 
-abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
+abstract class Recipe implements _i1.TableRow, _i1.ProtocolSerialization {
   Recipe._({
     this.id,
     required this.name,
@@ -72,35 +72,30 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
       name: jsonSerialization['name'] as String,
       description: jsonSerialization['description'] as String,
       imageUrl: jsonSerialization['imageUrl'] as String?,
-      ingredients: _i6.Protocol().deserialize<List<String>>(
-        jsonSerialization['ingredients'],
-      ),
-      steps: _i6.Protocol().deserialize<List<_i2.CookingStep>>(
-        jsonSerialization['steps'],
-      ),
+      ingredients: (jsonSerialization['ingredients'] as List)
+          .map((e) => e as String)
+          .toList(),
+      steps: (jsonSerialization['steps'] as List)
+          .map((e) => _i2.CookingStep.fromJson((e as Map<String, dynamic>)))
+          .toList(),
       nutritionalInfo: jsonSerialization['nutritionalInfo'] == null
           ? null
-          : _i6.Protocol().deserialize<_i3.NutritionalInfo>(
-              jsonSerialization['nutritionalInfo'],
-            ),
+          : _i3.NutritionalInfo.fromJson(
+              (jsonSerialization['nutritionalInfo'] as Map<String, dynamic>)),
       cuisine: jsonSerialization['cuisine'] as String,
       difficulty: _i4.DifficultyLevel.fromJson(
-        (jsonSerialization['difficulty'] as String),
-      ),
+          (jsonSerialization['difficulty'] as int)),
       durationMinutes: jsonSerialization['durationMinutes'] as int,
       servings: jsonSerialization['servings'] as int,
-      tags: _i6.Protocol().deserialize<List<String>>(jsonSerialization['tags']),
+      tags:
+          (jsonSerialization['tags'] as List).map((e) => e as String).toList(),
       rating: (jsonSerialization['rating'] as num).toDouble(),
       ratingCount: jsonSerialization['ratingCount'] as int,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
-      source: _i5.RecipeSource.fromJson(
-        (jsonSerialization['source'] as String),
-      ),
+      createdAt:
+          DateTime.parse(jsonSerialization['createdAt']),
+      updatedAt:
+          DateTime.parse(jsonSerialization['updatedAt']),
+      source: _i5.RecipeSource.fromJson((jsonSerialization['source'] as int)),
       authorId: jsonSerialization['authorId'] as int?,
       authorName: jsonSerialization['authorName'] as String?,
       isPublic: jsonSerialization['isPublic'] as bool,
@@ -156,7 +151,7 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
   bool isActive;
 
   @override
-  _i1.Table<int?> get table => t;
+  _i1.Table get table => t;
 
   /// Returns a shallow copy of this [Recipe]
   /// with some or all fields replaced by the given arguments.
@@ -187,23 +182,22 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'Recipe',
       if (id != null) 'id': id,
       'name': name,
       'description': description,
       if (imageUrl != null) 'imageUrl': imageUrl,
-      'ingredients': ingredients.toJson(),
-      'steps': steps.toJson(valueToJson: (v) => v.toJson()),
-      if (nutritionalInfo != null) 'nutritionalInfo': nutritionalInfo?.toJson(),
+      'ingredients': ingredients,
+      'steps': steps.toJson(valueToJson: (v) => v.toIso8601String()),
+      if (nutritionalInfo != null) 'nutritionalInfo': nutritionalInfo?.toJsonForProtocol(),
       'cuisine': cuisine,
       'difficulty': difficulty.toJson(),
       'durationMinutes': durationMinutes,
       'servings': servings,
-      'tags': tags.toJson(),
+      'tags': tags,
       'rating': rating,
       'ratingCount': ratingCount,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'source': source.toJson(),
       if (authorId != null) 'authorId': authorId,
       if (authorName != null) 'authorName': authorName,
@@ -215,12 +209,11 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'Recipe',
       if (id != null) 'id': id,
       'name': name,
       'description': description,
       if (imageUrl != null) 'imageUrl': imageUrl,
-      'ingredients': ingredients.toJson(),
+      'ingredients': ingredients,
       'steps': steps.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (nutritionalInfo != null)
         'nutritionalInfo': nutritionalInfo?.toJsonForProtocol(),
@@ -228,11 +221,11 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
       'difficulty': difficulty.toJson(),
       'durationMinutes': durationMinutes,
       'servings': servings,
-      'tags': tags.toJson(),
+      'tags': tags,
       'rating': rating,
       'ratingCount': ratingCount,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'source': source.toJson(),
       if (authorId != null) 'authorId': authorId,
       if (authorName != null) 'authorName': authorName,
@@ -246,12 +239,12 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
   }
 
   static RecipeIncludeList includeList({
-    _i1.WhereExpressionBuilder<RecipeTable>? where,
+    WhereExpressionBuilder<RecipeTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<RecipeTable>? orderBy,
+    OrderByBuilder<RecipeTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<RecipeTable>? orderByList,
+    OrderByListBuilder<RecipeTable>? orderByList,
     RecipeInclude? include,
   }) {
     return RecipeIncludeList._(
@@ -267,7 +260,7 @@ abstract class Recipe implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -297,28 +290,28 @@ class _RecipeImpl extends Recipe {
     required bool isPublic,
     required bool isActive,
   }) : super._(
-         id: id,
-         name: name,
-         description: description,
-         imageUrl: imageUrl,
-         ingredients: ingredients,
-         steps: steps,
-         nutritionalInfo: nutritionalInfo,
-         cuisine: cuisine,
-         difficulty: difficulty,
-         durationMinutes: durationMinutes,
-         servings: servings,
-         tags: tags,
-         rating: rating,
-         ratingCount: ratingCount,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         source: source,
-         authorId: authorId,
-         authorName: authorName,
-         isPublic: isPublic,
-         isActive: isActive,
-       );
+          id: id,
+          name: name,
+          description: description,
+          imageUrl: imageUrl,
+          ingredients: ingredients,
+          steps: steps,
+          nutritionalInfo: nutritionalInfo,
+          cuisine: cuisine,
+          difficulty: difficulty,
+          durationMinutes: durationMinutes,
+          servings: servings,
+          tags: tags,
+          rating: rating,
+          ratingCount: ratingCount,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          source: source,
+          authorId: authorId,
+          authorName: authorName,
+          isPublic: isPublic,
+          isActive: isActive,
+        );
 
   /// Returns a shallow copy of this [Recipe]
   /// with some or all fields replaced by the given arguments.
@@ -375,290 +368,171 @@ class _RecipeImpl extends Recipe {
   }
 }
 
-class RecipeUpdateTable extends _i1.UpdateTable<RecipeTable> {
-  RecipeUpdateTable(super.table);
-
-  _i1.ColumnValue<String, String> name(String value) => _i1.ColumnValue(
-    table.name,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> description(String value) => _i1.ColumnValue(
-    table.description,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> imageUrl(String? value) => _i1.ColumnValue(
-    table.imageUrl,
-    value,
-  );
-
-  _i1.ColumnValue<List<String>, List<String>> ingredients(List<String> value) =>
-      _i1.ColumnValue(
-        table.ingredients,
-        value,
-      );
-
-  _i1.ColumnValue<List<_i2.CookingStep>, List<_i2.CookingStep>> steps(
-    List<_i2.CookingStep> value,
-  ) => _i1.ColumnValue(
-    table.steps,
-    value,
-  );
-
-  _i1.ColumnValue<_i3.NutritionalInfo, _i3.NutritionalInfo> nutritionalInfo(
-    _i3.NutritionalInfo? value,
-  ) => _i1.ColumnValue(
-    table.nutritionalInfo,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> cuisine(String value) => _i1.ColumnValue(
-    table.cuisine,
-    value,
-  );
-
-  _i1.ColumnValue<_i4.DifficultyLevel, _i4.DifficultyLevel> difficulty(
-    _i4.DifficultyLevel value,
-  ) => _i1.ColumnValue(
-    table.difficulty,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> durationMinutes(int value) => _i1.ColumnValue(
-    table.durationMinutes,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> servings(int value) => _i1.ColumnValue(
-    table.servings,
-    value,
-  );
-
-  _i1.ColumnValue<List<String>, List<String>> tags(List<String> value) =>
-      _i1.ColumnValue(
-        table.tags,
-        value,
-      );
-
-  _i1.ColumnValue<double, double> rating(double value) => _i1.ColumnValue(
-    table.rating,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> ratingCount(int value) => _i1.ColumnValue(
-    table.ratingCount,
-    value,
-  );
-
-  _i1.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.createdAt,
-        value,
-      );
-
-  _i1.ColumnValue<DateTime, DateTime> updatedAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.updatedAt,
-        value,
-      );
-
-  _i1.ColumnValue<_i5.RecipeSource, _i5.RecipeSource> source(
-    _i5.RecipeSource value,
-  ) => _i1.ColumnValue(
-    table.source,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> authorId(int? value) => _i1.ColumnValue(
-    table.authorId,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> authorName(String? value) => _i1.ColumnValue(
-    table.authorName,
-    value,
-  );
-
-  _i1.ColumnValue<bool, bool> isPublic(bool value) => _i1.ColumnValue(
-    table.isPublic,
-    value,
-  );
-
-  _i1.ColumnValue<bool, bool> isActive(bool value) => _i1.ColumnValue(
-    table.isActive,
-    value,
-  );
-}
-
-class RecipeTable extends _i1.Table<int?> {
+class RecipeTable extends _i1.Table {
   RecipeTable({super.tableRelation}) : super(tableName: 'recipes') {
-    updateTable = RecipeUpdateTable(this);
-    name = _i1.ColumnString(
+    name = ColumnString(
       'name',
       this,
     );
-    description = _i1.ColumnString(
+    description = ColumnString(
       'description',
       this,
     );
-    imageUrl = _i1.ColumnString(
+    imageUrl = ColumnString(
       'imageUrl',
       this,
     );
-    ingredients = _i1.ColumnSerializable<List<String>>(
+    ingredients = ColumnSerializable(
       'ingredients',
       this,
     );
-    steps = _i1.ColumnSerializable<List<_i2.CookingStep>>(
+    steps = ColumnSerializable(
       'steps',
       this,
     );
-    nutritionalInfo = _i1.ColumnSerializable<_i3.NutritionalInfo>(
+    nutritionalInfo = ColumnSerializable(
       'nutritionalInfo',
       this,
     );
-    cuisine = _i1.ColumnString(
+    cuisine = ColumnString(
       'cuisine',
       this,
     );
-    difficulty = _i1.ColumnEnum(
+    difficulty = ColumnEnum(
       'difficulty',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    durationMinutes = _i1.ColumnInt(
+    durationMinutes = ColumnInt(
       'durationMinutes',
       this,
     );
-    servings = _i1.ColumnInt(
+    servings = ColumnInt(
       'servings',
       this,
     );
-    tags = _i1.ColumnSerializable<List<String>>(
+    tags = ColumnSerializable(
       'tags',
       this,
     );
-    rating = _i1.ColumnDouble(
+    rating = ColumnDouble(
       'rating',
       this,
     );
-    ratingCount = _i1.ColumnInt(
+    ratingCount = ColumnInt(
       'ratingCount',
       this,
     );
-    createdAt = _i1.ColumnDateTime(
+    createdAt = ColumnDateTime(
       'createdAt',
       this,
     );
-    updatedAt = _i1.ColumnDateTime(
+    updatedAt = ColumnDateTime(
       'updatedAt',
       this,
     );
-    source = _i1.ColumnEnum(
+    source = ColumnEnum(
       'source',
       this,
-      _i1.EnumSerialization.byName,
+      EnumSerialization.byIndex,
     );
-    authorId = _i1.ColumnInt(
+    authorId = ColumnInt(
       'authorId',
       this,
     );
-    authorName = _i1.ColumnString(
+    authorName = ColumnString(
       'authorName',
       this,
     );
-    isPublic = _i1.ColumnBool(
+    isPublic = ColumnBool(
       'isPublic',
       this,
     );
-    isActive = _i1.ColumnBool(
+    isActive = ColumnBool(
       'isActive',
       this,
     );
   }
 
-  late final RecipeUpdateTable updateTable;
+  late final ColumnString name;
 
-  late final _i1.ColumnString name;
+  late final ColumnString description;
 
-  late final _i1.ColumnString description;
+  late final ColumnString imageUrl;
 
-  late final _i1.ColumnString imageUrl;
+  late final ColumnSerializable ingredients;
 
-  late final _i1.ColumnSerializable<List<String>> ingredients;
+  late final ColumnSerializable steps;
 
-  late final _i1.ColumnSerializable<List<_i2.CookingStep>> steps;
+  late final ColumnSerializable nutritionalInfo;
 
-  late final _i1.ColumnSerializable<_i3.NutritionalInfo> nutritionalInfo;
+  late final ColumnString cuisine;
 
-  late final _i1.ColumnString cuisine;
+  late final ColumnEnum<_i4.DifficultyLevel> difficulty;
 
-  late final _i1.ColumnEnum<_i4.DifficultyLevel> difficulty;
+  late final ColumnInt durationMinutes;
 
-  late final _i1.ColumnInt durationMinutes;
+  late final ColumnInt servings;
 
-  late final _i1.ColumnInt servings;
+  late final ColumnSerializable tags;
 
-  late final _i1.ColumnSerializable<List<String>> tags;
+  late final ColumnDouble rating;
 
-  late final _i1.ColumnDouble rating;
+  late final ColumnInt ratingCount;
 
-  late final _i1.ColumnInt ratingCount;
+  late final ColumnDateTime createdAt;
 
-  late final _i1.ColumnDateTime createdAt;
+  late final ColumnDateTime updatedAt;
 
-  late final _i1.ColumnDateTime updatedAt;
+  late final ColumnEnum<_i5.RecipeSource> source;
 
-  late final _i1.ColumnEnum<_i5.RecipeSource> source;
+  late final ColumnInt authorId;
 
-  late final _i1.ColumnInt authorId;
+  late final ColumnString authorName;
 
-  late final _i1.ColumnString authorName;
+  late final ColumnBool isPublic;
 
-  late final _i1.ColumnBool isPublic;
-
-  late final _i1.ColumnBool isActive;
+  late final ColumnBool isActive;
 
   @override
   List<_i1.Column> get columns => [
-    id,
-    name,
-    description,
-    imageUrl,
-    ingredients,
-    steps,
-    nutritionalInfo,
-    cuisine,
-    difficulty,
-    durationMinutes,
-    servings,
-    tags,
-    rating,
-    ratingCount,
-    createdAt,
-    updatedAt,
-    source,
-    authorId,
-    authorName,
-    isPublic,
-    isActive,
-  ];
+        id,
+        name,
+        description,
+        imageUrl,
+        ingredients,
+        steps,
+        nutritionalInfo,
+        cuisine,
+        difficulty,
+        durationMinutes,
+        servings,
+        tags,
+        rating,
+        ratingCount,
+        createdAt,
+        updatedAt,
+        source,
+        authorId,
+        authorName,
+        isPublic,
+        isActive,
+      ];
 }
 
 class RecipeInclude extends _i1.IncludeObject {
   RecipeInclude._();
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, Include?> get includes => {};
 
   @override
-  _i1.Table<int?> get table => Recipe.t;
+  _i1.Table get table => Recipe.t;
 }
 
 class RecipeIncludeList extends _i1.IncludeList {
   RecipeIncludeList._({
-    _i1.WhereExpressionBuilder<RecipeTable>? where,
+    WhereExpressionBuilder<RecipeTable>? where,
     super.limit,
     super.offset,
     super.orderBy,
@@ -666,14 +540,14 @@ class RecipeIncludeList extends _i1.IncludeList {
     super.orderByList,
     super.include,
   }) {
-    super.where = where?.call(Recipe.t);
+    // super.where = where?.call(Recipe.t);
   }
 
   @override
-  Map<String, _i1.Include?> get includes => include?.includes ?? {};
+  Map<String, Include?> get includes => {} ?? {};
 
   @override
-  _i1.Table<int?> get table => Recipe.t;
+  _i1.Table get table => Recipe.t;
 }
 
 class RecipeRepository {
@@ -702,14 +576,14 @@ class RecipeRepository {
   /// );
   /// ```
   Future<List<Recipe>> find(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<RecipeTable>? where,
+    Session session, {
+    WhereExpressionBuilder<RecipeTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<RecipeTable>? orderBy,
+    OrderByBuilder<RecipeTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<RecipeTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<RecipeTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.find<Recipe>(
       where: where?.call(Recipe.t),
@@ -740,13 +614,13 @@ class RecipeRepository {
   /// );
   /// ```
   Future<Recipe?> findFirstRow(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<RecipeTable>? where,
+    Session session, {
+    WhereExpressionBuilder<RecipeTable>? where,
     int? offset,
-    _i1.OrderByBuilder<RecipeTable>? orderBy,
+    OrderByBuilder<RecipeTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<RecipeTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<RecipeTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.findFirstRow<Recipe>(
       where: where?.call(Recipe.t),
@@ -760,9 +634,9 @@ class RecipeRepository {
 
   /// Finds a single [Recipe] by its [id] or null if no such row exists.
   Future<Recipe?> findById(
-    _i1.Session session,
+    Session session,
     int id, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.findById<Recipe>(
       id,
@@ -777,9 +651,9 @@ class RecipeRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// insert, none of the rows will be inserted.
   Future<List<Recipe>> insert(
-    _i1.Session session,
+    Session session,
     List<Recipe> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insert<Recipe>(
       rows,
@@ -791,9 +665,9 @@ class RecipeRepository {
   ///
   /// The returned [Recipe] will have its `id` field set.
   Future<Recipe> insertRow(
-    _i1.Session session,
+    Session session,
     Recipe row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insertRow<Recipe>(
       row,
@@ -807,10 +681,10 @@ class RecipeRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// update, none of the rows will be updated.
   Future<List<Recipe>> update(
-    _i1.Session session,
+    Session session,
     List<Recipe> rows, {
-    _i1.ColumnSelections<RecipeTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<RecipeTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.update<Recipe>(
       rows,
@@ -823,10 +697,10 @@ class RecipeRepository {
   /// Optionally, a list of [columns] can be provided to only update those
   /// columns. Defaults to all columns.
   Future<Recipe> updateRow(
-    _i1.Session session,
+    Session session,
     Recipe row, {
-    _i1.ColumnSelections<RecipeTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<RecipeTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.updateRow<Recipe>(
       row,
@@ -835,53 +709,13 @@ class RecipeRepository {
     );
   }
 
-  /// Updates a single [Recipe] by its [id] with the specified [columnValues].
-  /// Returns the updated row or null if no row with the given id exists.
-  Future<Recipe?> updateById(
-    _i1.Session session,
-    int id, {
-    required _i1.ColumnValueListBuilder<RecipeUpdateTable> columnValues,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateById<Recipe>(
-      id,
-      columnValues: columnValues(Recipe.t.updateTable),
-      transaction: transaction,
-    );
-  }
-
-  /// Updates all [Recipe]s matching the [where] expression with the specified [columnValues].
-  /// Returns the list of updated rows.
-  Future<List<Recipe>> updateWhere(
-    _i1.Session session, {
-    required _i1.ColumnValueListBuilder<RecipeUpdateTable> columnValues,
-    required _i1.WhereExpressionBuilder<RecipeTable> where,
-    int? limit,
-    int? offset,
-    _i1.OrderByBuilder<RecipeTable>? orderBy,
-    _i1.OrderByListBuilder<RecipeTable>? orderByList,
-    bool orderDescending = false,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateWhere<Recipe>(
-      columnValues: columnValues(Recipe.t.updateTable),
-      where: where(Recipe.t),
-      limit: limit,
-      offset: offset,
-      orderBy: orderBy?.call(Recipe.t),
-      orderByList: orderByList?.call(Recipe.t),
-      orderDescending: orderDescending,
-      transaction: transaction,
-    );
-  }
-
   /// Deletes all [Recipe]s in the list and returns the deleted rows.
   /// This is an atomic operation, meaning that if one of the rows fail to
   /// be deleted, none of the rows will be deleted.
   Future<List<Recipe>> delete(
-    _i1.Session session,
+    Session session,
     List<Recipe> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.delete<Recipe>(
       rows,
@@ -891,9 +725,9 @@ class RecipeRepository {
 
   /// Deletes a single [Recipe].
   Future<Recipe> deleteRow(
-    _i1.Session session,
+    Session session,
     Recipe row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.deleteRow<Recipe>(
       row,
@@ -903,9 +737,9 @@ class RecipeRepository {
 
   /// Deletes all rows matching the [where] expression.
   Future<List<Recipe>> deleteWhere(
-    _i1.Session session, {
-    required _i1.WhereExpressionBuilder<RecipeTable> where,
-    _i1.Transaction? transaction,
+    Session session, {
+    required WhereExpressionBuilder<RecipeTable> where,
+    Transaction? transaction,
   }) async {
     return session.db.deleteWhere<Recipe>(
       where: where(Recipe.t),
@@ -916,10 +750,10 @@ class RecipeRepository {
   /// Counts the number of rows matching the [where] expression. If omitted,
   /// will return the count of all rows in the table.
   Future<int> count(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<RecipeTable>? where,
+    Session session, {
+    WhereExpressionBuilder<RecipeTable>? where,
     int? limit,
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.count<Recipe>(
       where: where?.call(Recipe.t),

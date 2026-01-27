@@ -1,7 +1,6 @@
 class: AIRecipeRequest
 table: ai_recipe_requests
 fields:
-  id: int?
   userId: int
   prompt: String
   ingredients: List<String>?

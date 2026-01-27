@@ -7,13 +7,13 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
+import 'package:serverpod/serverpod.dart' show Session, Transaction;
+import 'package:serverpod/database.dart';
 
-abstract class Comment
-    implements _i1.TableRow<int?>, _i1.ProtocolSerialization {
+abstract class Comment implements _i1.TableRow, _i1.ProtocolSerialization {
   Comment._({
     this.id,
     required this.authorId,
@@ -48,12 +48,10 @@ abstract class Comment
       recipeId: jsonSerialization['recipeId'] as int?,
       parentCommentId: jsonSerialization['parentCommentId'] as int?,
       content: jsonSerialization['content'] as String,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
+      createdAt:
+          DateTime.parse(jsonSerialization['createdAt']),
+      updatedAt:
+          DateTime.parse(jsonSerialization['updatedAt']),
       isActive: jsonSerialization['isActive'] as bool,
       likesCount: jsonSerialization['likesCount'] as int,
     );
@@ -85,7 +83,7 @@ abstract class Comment
   int likesCount;
 
   @override
-  _i1.Table<int?> get table => t;
+  _i1.Table get table => t;
 
   /// Returns a shallow copy of this [Comment]
   /// with some or all fields replaced by the given arguments.
@@ -105,15 +103,14 @@ abstract class Comment
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'Comment',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (postId != null) 'postId': postId,
       if (recipeId != null) 'recipeId': recipeId,
       if (parentCommentId != null) 'parentCommentId': parentCommentId,
       'content': content,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'isActive': isActive,
       'likesCount': likesCount,
     };
@@ -122,15 +119,14 @@ abstract class Comment
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'Comment',
       if (id != null) 'id': id,
       'authorId': authorId,
       if (postId != null) 'postId': postId,
       if (recipeId != null) 'recipeId': recipeId,
       if (parentCommentId != null) 'parentCommentId': parentCommentId,
       'content': content,
-      'createdAt': createdAt.toJson(),
-      'updatedAt': updatedAt.toJson(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'isActive': isActive,
       'likesCount': likesCount,
     };
@@ -141,12 +137,12 @@ abstract class Comment
   }
 
   static CommentIncludeList includeList({
-    _i1.WhereExpressionBuilder<CommentTable>? where,
+    WhereExpressionBuilder<CommentTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<CommentTable>? orderBy,
+    OrderByBuilder<CommentTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommentTable>? orderByList,
+    OrderByListBuilder<CommentTable>? orderByList,
     CommentInclude? include,
   }) {
     return CommentIncludeList._(
@@ -162,7 +158,7 @@ abstract class Comment
 
   @override
   String toString() {
-    return _i1.SerializationManager.encode(this);
+    return toString();
   }
 }
 
@@ -181,17 +177,17 @@ class _CommentImpl extends Comment {
     required bool isActive,
     required int likesCount,
   }) : super._(
-         id: id,
-         authorId: authorId,
-         postId: postId,
-         recipeId: recipeId,
-         parentCommentId: parentCommentId,
-         content: content,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         isActive: isActive,
-         likesCount: likesCount,
-       );
+          id: id,
+          authorId: authorId,
+          postId: postId,
+          recipeId: recipeId,
+          parentCommentId: parentCommentId,
+          content: content,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          isActive: isActive,
+          likesCount: likesCount,
+        );
 
   /// Returns a shallow copy of this [Comment]
   /// with some or all fields replaced by the given arguments.
@@ -214,9 +210,8 @@ class _CommentImpl extends Comment {
       authorId: authorId ?? this.authorId,
       postId: postId is int? ? postId : this.postId,
       recipeId: recipeId is int? ? recipeId : this.recipeId,
-      parentCommentId: parentCommentId is int?
-          ? parentCommentId
-          : this.parentCommentId,
+      parentCommentId:
+          parentCommentId is int? ? parentCommentId : this.parentCommentId,
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -226,146 +221,92 @@ class _CommentImpl extends Comment {
   }
 }
 
-class CommentUpdateTable extends _i1.UpdateTable<CommentTable> {
-  CommentUpdateTable(super.table);
-
-  _i1.ColumnValue<int, int> authorId(int value) => _i1.ColumnValue(
-    table.authorId,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> postId(int? value) => _i1.ColumnValue(
-    table.postId,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> recipeId(int? value) => _i1.ColumnValue(
-    table.recipeId,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> parentCommentId(int? value) => _i1.ColumnValue(
-    table.parentCommentId,
-    value,
-  );
-
-  _i1.ColumnValue<String, String> content(String value) => _i1.ColumnValue(
-    table.content,
-    value,
-  );
-
-  _i1.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.createdAt,
-        value,
-      );
-
-  _i1.ColumnValue<DateTime, DateTime> updatedAt(DateTime value) =>
-      _i1.ColumnValue(
-        table.updatedAt,
-        value,
-      );
-
-  _i1.ColumnValue<bool, bool> isActive(bool value) => _i1.ColumnValue(
-    table.isActive,
-    value,
-  );
-
-  _i1.ColumnValue<int, int> likesCount(int value) => _i1.ColumnValue(
-    table.likesCount,
-    value,
-  );
-}
-
-class CommentTable extends _i1.Table<int?> {
+class CommentTable extends _i1.Table {
   CommentTable({super.tableRelation}) : super(tableName: 'comments') {
-    updateTable = CommentUpdateTable(this);
-    authorId = _i1.ColumnInt(
+    authorId = ColumnInt(
       'authorId',
       this,
     );
-    postId = _i1.ColumnInt(
+    postId = ColumnInt(
       'postId',
       this,
     );
-    recipeId = _i1.ColumnInt(
+    recipeId = ColumnInt(
       'recipeId',
       this,
     );
-    parentCommentId = _i1.ColumnInt(
+    parentCommentId = ColumnInt(
       'parentCommentId',
       this,
     );
-    content = _i1.ColumnString(
+    content = ColumnString(
       'content',
       this,
     );
-    createdAt = _i1.ColumnDateTime(
+    createdAt = ColumnDateTime(
       'createdAt',
       this,
     );
-    updatedAt = _i1.ColumnDateTime(
+    updatedAt = ColumnDateTime(
       'updatedAt',
       this,
     );
-    isActive = _i1.ColumnBool(
+    isActive = ColumnBool(
       'isActive',
       this,
     );
-    likesCount = _i1.ColumnInt(
+    likesCount = ColumnInt(
       'likesCount',
       this,
     );
   }
 
-  late final CommentUpdateTable updateTable;
+  late final ColumnInt authorId;
 
-  late final _i1.ColumnInt authorId;
+  late final ColumnInt postId;
 
-  late final _i1.ColumnInt postId;
+  late final ColumnInt recipeId;
 
-  late final _i1.ColumnInt recipeId;
+  late final ColumnInt parentCommentId;
 
-  late final _i1.ColumnInt parentCommentId;
+  late final ColumnString content;
 
-  late final _i1.ColumnString content;
+  late final ColumnDateTime createdAt;
 
-  late final _i1.ColumnDateTime createdAt;
+  late final ColumnDateTime updatedAt;
 
-  late final _i1.ColumnDateTime updatedAt;
+  late final ColumnBool isActive;
 
-  late final _i1.ColumnBool isActive;
-
-  late final _i1.ColumnInt likesCount;
+  late final ColumnInt likesCount;
 
   @override
   List<_i1.Column> get columns => [
-    id,
-    authorId,
-    postId,
-    recipeId,
-    parentCommentId,
-    content,
-    createdAt,
-    updatedAt,
-    isActive,
-    likesCount,
-  ];
+        id,
+        authorId,
+        postId,
+        recipeId,
+        parentCommentId,
+        content,
+        createdAt,
+        updatedAt,
+        isActive,
+        likesCount,
+      ];
 }
 
 class CommentInclude extends _i1.IncludeObject {
   CommentInclude._();
 
   @override
-  Map<String, _i1.Include?> get includes => {};
+  Map<String, Include?> get includes => {};
 
   @override
-  _i1.Table<int?> get table => Comment.t;
+  _i1.Table get table => Comment.t;
 }
 
 class CommentIncludeList extends _i1.IncludeList {
   CommentIncludeList._({
-    _i1.WhereExpressionBuilder<CommentTable>? where,
+    WhereExpressionBuilder<CommentTable>? where,
     super.limit,
     super.offset,
     super.orderBy,
@@ -373,14 +314,14 @@ class CommentIncludeList extends _i1.IncludeList {
     super.orderByList,
     super.include,
   }) {
-    super.where = where?.call(Comment.t);
+    // super.where = where?.call(Comment.t);
   }
 
   @override
-  Map<String, _i1.Include?> get includes => include?.includes ?? {};
+  Map<String, Include?> get includes => {} ?? {};
 
   @override
-  _i1.Table<int?> get table => Comment.t;
+  _i1.Table get table => Comment.t;
 }
 
 class CommentRepository {
@@ -409,14 +350,14 @@ class CommentRepository {
   /// );
   /// ```
   Future<List<Comment>> find(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommentTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommentTable>? where,
     int? limit,
     int? offset,
-    _i1.OrderByBuilder<CommentTable>? orderBy,
+    OrderByBuilder<CommentTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommentTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<CommentTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.find<Comment>(
       where: where?.call(Comment.t),
@@ -447,13 +388,13 @@ class CommentRepository {
   /// );
   /// ```
   Future<Comment?> findFirstRow(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommentTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommentTable>? where,
     int? offset,
-    _i1.OrderByBuilder<CommentTable>? orderBy,
+    OrderByBuilder<CommentTable>? orderBy,
     bool orderDescending = false,
-    _i1.OrderByListBuilder<CommentTable>? orderByList,
-    _i1.Transaction? transaction,
+    OrderByListBuilder<CommentTable>? orderByList,
+    Transaction? transaction,
   }) async {
     return session.db.findFirstRow<Comment>(
       where: where?.call(Comment.t),
@@ -467,9 +408,9 @@ class CommentRepository {
 
   /// Finds a single [Comment] by its [id] or null if no such row exists.
   Future<Comment?> findById(
-    _i1.Session session,
+    Session session,
     int id, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.findById<Comment>(
       id,
@@ -484,9 +425,9 @@ class CommentRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// insert, none of the rows will be inserted.
   Future<List<Comment>> insert(
-    _i1.Session session,
+    Session session,
     List<Comment> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insert<Comment>(
       rows,
@@ -498,9 +439,9 @@ class CommentRepository {
   ///
   /// The returned [Comment] will have its `id` field set.
   Future<Comment> insertRow(
-    _i1.Session session,
+    Session session,
     Comment row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.insertRow<Comment>(
       row,
@@ -514,10 +455,10 @@ class CommentRepository {
   /// This is an atomic operation, meaning that if one of the rows fails to
   /// update, none of the rows will be updated.
   Future<List<Comment>> update(
-    _i1.Session session,
+    Session session,
     List<Comment> rows, {
-    _i1.ColumnSelections<CommentTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<CommentTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.update<Comment>(
       rows,
@@ -530,10 +471,10 @@ class CommentRepository {
   /// Optionally, a list of [columns] can be provided to only update those
   /// columns. Defaults to all columns.
   Future<Comment> updateRow(
-    _i1.Session session,
+    Session session,
     Comment row, {
-    _i1.ColumnSelections<CommentTable>? columns,
-    _i1.Transaction? transaction,
+    ColumnSelections<CommentTable>? columns,
+    Transaction? transaction,
   }) async {
     return session.db.updateRow<Comment>(
       row,
@@ -542,53 +483,13 @@ class CommentRepository {
     );
   }
 
-  /// Updates a single [Comment] by its [id] with the specified [columnValues].
-  /// Returns the updated row or null if no row with the given id exists.
-  Future<Comment?> updateById(
-    _i1.Session session,
-    int id, {
-    required _i1.ColumnValueListBuilder<CommentUpdateTable> columnValues,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateById<Comment>(
-      id,
-      columnValues: columnValues(Comment.t.updateTable),
-      transaction: transaction,
-    );
-  }
-
-  /// Updates all [Comment]s matching the [where] expression with the specified [columnValues].
-  /// Returns the list of updated rows.
-  Future<List<Comment>> updateWhere(
-    _i1.Session session, {
-    required _i1.ColumnValueListBuilder<CommentUpdateTable> columnValues,
-    required _i1.WhereExpressionBuilder<CommentTable> where,
-    int? limit,
-    int? offset,
-    _i1.OrderByBuilder<CommentTable>? orderBy,
-    _i1.OrderByListBuilder<CommentTable>? orderByList,
-    bool orderDescending = false,
-    _i1.Transaction? transaction,
-  }) async {
-    return session.db.updateWhere<Comment>(
-      columnValues: columnValues(Comment.t.updateTable),
-      where: where(Comment.t),
-      limit: limit,
-      offset: offset,
-      orderBy: orderBy?.call(Comment.t),
-      orderByList: orderByList?.call(Comment.t),
-      orderDescending: orderDescending,
-      transaction: transaction,
-    );
-  }
-
   /// Deletes all [Comment]s in the list and returns the deleted rows.
   /// This is an atomic operation, meaning that if one of the rows fail to
   /// be deleted, none of the rows will be deleted.
   Future<List<Comment>> delete(
-    _i1.Session session,
+    Session session,
     List<Comment> rows, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.delete<Comment>(
       rows,
@@ -598,9 +499,9 @@ class CommentRepository {
 
   /// Deletes a single [Comment].
   Future<Comment> deleteRow(
-    _i1.Session session,
+    Session session,
     Comment row, {
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.deleteRow<Comment>(
       row,
@@ -610,9 +511,9 @@ class CommentRepository {
 
   /// Deletes all rows matching the [where] expression.
   Future<List<Comment>> deleteWhere(
-    _i1.Session session, {
-    required _i1.WhereExpressionBuilder<CommentTable> where,
-    _i1.Transaction? transaction,
+    Session session, {
+    required WhereExpressionBuilder<CommentTable> where,
+    Transaction? transaction,
   }) async {
     return session.db.deleteWhere<Comment>(
       where: where(Comment.t),
@@ -623,10 +524,10 @@ class CommentRepository {
   /// Counts the number of rows matching the [where] expression. If omitted,
   /// will return the count of all rows in the table.
   Future<int> count(
-    _i1.Session session, {
-    _i1.WhereExpressionBuilder<CommentTable>? where,
+    Session session, {
+    WhereExpressionBuilder<CommentTable>? where,
     int? limit,
-    _i1.Transaction? transaction,
+    Transaction? transaction,
   }) async {
     return session.db.count<Comment>(
       where: where?.call(Comment.t),

@@ -7,7 +7,6 @@
 // ignore_for_file: public_member_api_docs
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
-// ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
@@ -15,7 +14,6 @@ import 'cooking_step.dart' as _i2;
 import 'nutritional_info.dart' as _i3;
 import 'difficulty_level.dart' as _i4;
 import 'recipe_source.dart' as _i5;
-import 'package:letscook_server_client/src/protocol/protocol.dart' as _i6;
 
 abstract class Recipe implements _i1.SerializableModel {
   Recipe._({
@@ -72,35 +70,30 @@ abstract class Recipe implements _i1.SerializableModel {
       name: jsonSerialization['name'] as String,
       description: jsonSerialization['description'] as String,
       imageUrl: jsonSerialization['imageUrl'] as String?,
-      ingredients: _i6.Protocol().deserialize<List<String>>(
-        jsonSerialization['ingredients'],
-      ),
-      steps: _i6.Protocol().deserialize<List<_i2.CookingStep>>(
-        jsonSerialization['steps'],
-      ),
+      ingredients: (jsonSerialization['ingredients'] as List)
+          .map((e) => e as String)
+          .toList(),
+      steps: (jsonSerialization['steps'] as List)
+          .map((e) => _i2.CookingStep.fromJson((e as Map<String, dynamic>)))
+          .toList(),
       nutritionalInfo: jsonSerialization['nutritionalInfo'] == null
           ? null
-          : _i6.Protocol().deserialize<_i3.NutritionalInfo>(
-              jsonSerialization['nutritionalInfo'],
-            ),
+          : _i3.NutritionalInfo.fromJson(
+              (jsonSerialization['nutritionalInfo'] as Map<String, dynamic>)),
       cuisine: jsonSerialization['cuisine'] as String,
       difficulty: _i4.DifficultyLevel.fromJson(
-        (jsonSerialization['difficulty'] as String),
-      ),
+          (jsonSerialization['difficulty'] as int)),
       durationMinutes: jsonSerialization['durationMinutes'] as int,
       servings: jsonSerialization['servings'] as int,
-      tags: _i6.Protocol().deserialize<List<String>>(jsonSerialization['tags']),
+      tags:
+          (jsonSerialization['tags'] as List).map((e) => e as String).toList(),
       rating: (jsonSerialization['rating'] as num).toDouble(),
       ratingCount: jsonSerialization['ratingCount'] as int,
-      createdAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['createdAt'],
-      ),
-      updatedAt: _i1.DateTimeJsonExtension.fromJson(
-        jsonSerialization['updatedAt'],
-      ),
-      source: _i5.RecipeSource.fromJson(
-        (jsonSerialization['source'] as String),
-      ),
+      createdAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      updatedAt:
+          _i1.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
+      source: _i5.RecipeSource.fromJson((jsonSerialization['source'] as int)),
       authorId: jsonSerialization['authorId'] as int?,
       authorName: jsonSerialization['authorName'] as String?,
       isPublic: jsonSerialization['isPublic'] as bool,
@@ -182,7 +175,6 @@ abstract class Recipe implements _i1.SerializableModel {
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'Recipe',
       if (id != null) 'id': id,
       'name': name,
       'description': description,
@@ -239,28 +231,28 @@ class _RecipeImpl extends Recipe {
     required bool isPublic,
     required bool isActive,
   }) : super._(
-         id: id,
-         name: name,
-         description: description,
-         imageUrl: imageUrl,
-         ingredients: ingredients,
-         steps: steps,
-         nutritionalInfo: nutritionalInfo,
-         cuisine: cuisine,
-         difficulty: difficulty,
-         durationMinutes: durationMinutes,
-         servings: servings,
-         tags: tags,
-         rating: rating,
-         ratingCount: ratingCount,
-         createdAt: createdAt,
-         updatedAt: updatedAt,
-         source: source,
-         authorId: authorId,
-         authorName: authorName,
-         isPublic: isPublic,
-         isActive: isActive,
-       );
+          id: id,
+          name: name,
+          description: description,
+          imageUrl: imageUrl,
+          ingredients: ingredients,
+          steps: steps,
+          nutritionalInfo: nutritionalInfo,
+          cuisine: cuisine,
+          difficulty: difficulty,
+          durationMinutes: durationMinutes,
+          servings: servings,
+          tags: tags,
+          rating: rating,
+          ratingCount: ratingCount,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          source: source,
+          authorId: authorId,
+          authorName: authorName,
+          isPublic: isPublic,
+          isActive: isActive,
+        );
 
   /// Returns a shallow copy of this [Recipe]
   /// with some or all fields replaced by the given arguments.

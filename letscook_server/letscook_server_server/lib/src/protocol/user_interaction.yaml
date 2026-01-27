@@ -1,7 +1,6 @@
 class: UserInteraction
 table: user_interactions
 fields:
-  id: int?
   userId: int
   targetId: int
   targetType: InteractionTargetType

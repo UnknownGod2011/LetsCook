@@ -34,7 +34,8 @@ class AuthEndpoint extends Endpoint {
         subscriptionStatus: SubscriptionStatus.free,
       );
 
-      final savedUser = await User.db.insertRow(session, user);
+      final savedUsers = await User.db.insert(session, [user]);
+      final savedUser = savedUsers.first;
 
       // Generate a simple token (in production, use proper JWT)
       final token = 'token_${savedUser.id}_${DateTime.now().millisecondsSinceEpoch}';
@@ -77,7 +78,7 @@ class AuthEndpoint extends Endpoint {
       // For now, accept any password (in production, verify hashed password)
       // Update last login time
       final updatedUser = user.copyWith(updatedAt: DateTime.now());
-      await User.db.updateRow(session, updatedUser);
+      await User.db.update(session, [updatedUser]);
 
       // Generate a simple token (in production, use proper JWT)
       final token = 'token_${user.id}_${DateTime.now().millisecondsSinceEpoch}';
