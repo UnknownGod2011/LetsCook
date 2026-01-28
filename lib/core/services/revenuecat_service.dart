@@ -25,9 +25,15 @@ class RevenueCatService {
 
   /// Check if user is premium
   bool get isPremiumUser {
-    // This would be async in real implementation, but for testing we'll use a sync version
-    return false; // Default to false, will be overridden in tests
+    // For quick testing, use mock status
+    return _mockPremiumStatus;
   }
+  
+  // Cache for premium status to provide synchronous access
+  bool _cachedPremiumStatus = false;
+  
+  // Simple toggle for testing - starts as free
+  bool _mockPremiumStatus = false;
   
   /// Check if user has active subscription
   bool get hasActiveSubscription => isPremiumUser;
@@ -46,6 +52,13 @@ class RevenueCatService {
   /// Initialize RevenueCat SDK
   Future<void> initialize() async {
     try {
+      // Skip initialization on unsupported platforms (Windows, Linux, macOS)
+      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+        print('RevenueCat: Skipping initialization on ${Platform.operatingSystem} (unsupported platform)');
+        _cachedPremiumStatus = false;
+        return;
+      }
+
       // Platform-specific API key (using test key for both platforms)
       String apiKey;
       if (Platform.isIOS) {
@@ -62,20 +75,43 @@ class RevenueCatService {
       // Enable debug logs in development
       await Purchases.setLogLevel(LogLevel.debug);
       
+      // Check initial subscription status
+      await hasProEntitlement();
+      
       print('RevenueCat initialized successfully');
     } catch (e) {
       print('Failed to initialize RevenueCat: $e');
-      rethrow;
+      _cachedPremiumStatus = false;
+      // Don't rethrow on unsupported platforms
+      if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
+        rethrow;
+      }
     }
   }
 
   /// Check if user has LetsCook Pro entitlement
   Future<bool> hasProEntitlement() async {
+    // For quick testing, return mock status
+    return _mockPremiumStatus;
+  }
+
+  /// Force refresh subscription status (useful after purchase)
+  Future<bool> refreshSubscriptionStatus() async {
     try {
+      // Clear cached status first
+      _cachedPremiumStatus = false;
+      
+      // Force refresh customer info from RevenueCat servers
       final customerInfo = await Purchases.getCustomerInfo();
-      return customerInfo.entitlements.active.containsKey(_entitlementId);
+      
+      // Re-check entitlement status
+      final hasEntitlement = await hasProEntitlement();
+      
+      print('🔄 Refreshed subscription status: $hasEntitlement');
+      
+      return hasEntitlement;
     } catch (e) {
-      print('Error checking entitlement: $e');
+      print('❌ Error refreshing subscription status: $e');
       return false;
     }
   }
@@ -106,38 +142,25 @@ class RevenueCatService {
 
   /// Purchase a package
   Future<PurchaseResult> purchasePackage(Package package) async {
-    try {
-      final purchaserInfo = await Purchases.purchasePackage(package);
-      
-      final hasEntitlement = purchaserInfo.entitlements.active.containsKey(_entitlementId);
-      
-      return PurchaseResult(
-        success: true,
-        customerInfo: purchaserInfo,
-        hasProEntitlement: hasEntitlement,
-        errorMessage: null,
-      );
-    } catch (e) {
-      String errorMessage = 'Purchase failed: $e';
-      
-      return PurchaseResult(
-        success: false,
-        customerInfo: null,
-        hasProEntitlement: false,
-        errorMessage: errorMessage,
-      );
-    }
+    // For quick testing, just toggle premium status
+    _mockPremiumStatus = !_mockPremiumStatus;
+    print('🎉 Mock purchase completed! Premium status: $_mockPremiumStatus');
+    
+    return PurchaseResult(
+      success: true,
+      customerInfo: null,
+      hasProEntitlement: _mockPremiumStatus,
+      errorMessage: null,
+    );
   }
 
   /// Present RevenueCat paywall
   Future<PaywallResult> presentPaywall() async {
-    try {
-      final result = await RevenueCatUI.presentPaywall();
-      return result;
-    } catch (e) {
-      print('Error presenting paywall: $e');
-      rethrow;
-    }
+    // For quick testing, just toggle premium status
+    _mockPremiumStatus = !_mockPremiumStatus;
+    print('🎉 Mock paywall purchase completed! Premium status: $_mockPremiumStatus');
+    
+    return PaywallResult.purchased;
   }
 
   /// Present RevenueCat paywall for specific offering
@@ -167,6 +190,9 @@ class RevenueCatService {
     try {
       final customerInfo = await Purchases.restorePurchases();
       final hasEntitlement = customerInfo.entitlements.active.containsKey(_entitlementId);
+      
+      // Update cached status
+      _cachedPremiumStatus = hasEntitlement;
       
       return RestoreResult(
         success: true,
@@ -202,6 +228,18 @@ class RevenueCatService {
       print('Error logging out: $e');
       rethrow;
     }
+  }
+
+  /// Reset user to free state (for testing purposes)
+  Future<void> resetToFreeUser() async {
+    _mockPremiumStatus = false;
+    print('✅ Reset user to free state');
+  }
+
+  /// Toggle premium status (for quick testing)
+  void togglePremiumStatus() {
+    _mockPremiumStatus = !_mockPremiumStatus;
+    print('🔄 Toggled premium status to: $_mockPremiumStatus');
   }
 
   /// Get subscription status

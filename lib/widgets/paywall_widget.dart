@@ -26,7 +26,8 @@ class PaywallWidget extends StatelessWidget {
               backgroundColor: Colors.green,
             ),
           );
-          onDismiss?.call();
+          // Return success to parent
+          Navigator.pop(context, true);
         } else if (state is SubscriptionError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -54,7 +55,7 @@ class PaywallWidget extends StatelessWidget {
             title: const Text('Upgrade to Pro'),
             leading: IconButton(
               icon: const Icon(Icons.close),
-              onPressed: onDismiss,
+              onPressed: () => Navigator.pop(context, false),
             ),
           ),
           body: const Center(
@@ -76,7 +77,7 @@ class PaywallWidget extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: onDismiss,
+          onPressed: () => Navigator.pop(context, false),
         ),
       ),
       body: SingleChildScrollView(

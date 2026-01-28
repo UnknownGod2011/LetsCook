@@ -5,6 +5,7 @@ import '../core/models/community_model.dart';
 import '../core/blocs/user_interaction/user_interaction_bloc.dart';
 import '../core/blocs/user_interaction/user_interaction_event.dart';
 import '../core/blocs/user_interaction/user_interaction_state.dart';
+import '../core/services/donation_service.dart';
 import '../screens/community/comments_screen.dart';
 import 'recipe_card.dart';
 
@@ -168,10 +169,10 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: ElevatedButton(
-          onPressed: () {
+          onPressed: () async {
             Navigator.pop(context);
             if (amount > 0) {
-              _processTip(amount);
+              await DonationService.processDonation(context, amount, widget.post.authorName);
             } else {
               _showCustomTipDialog();
             }
@@ -225,11 +226,11 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               final amount = double.tryParse(customAmountController.text);
               if (amount != null && amount > 0) {
                 Navigator.pop(context);
-                _processTip(amount);
+                await DonationService.processDonation(context, amount, widget.post.authorName);
               }
             },
             child: const Text('Send Tip'),
@@ -240,26 +241,8 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
   }
 
   void _processTip(double amount) {
-    // Show success message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle, color: Colors.white),
-            const SizedBox(width: 8),
-            Text('Sent \$${amount.toStringAsFixed(2)} tip to ${widget.post.authorName}!'),
-          ],
-        ),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-    );
-
-    // Here you would integrate with payment processing
-    // For now, we'll just show the success message
+    // This method is now replaced by DonationService.processDonation
+    // Keeping for backward compatibility but not used
   }
 
   @override

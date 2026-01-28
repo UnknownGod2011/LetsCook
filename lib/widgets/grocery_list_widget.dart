@@ -162,14 +162,18 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                       size: 24,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      widget.title,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).primaryColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
@@ -177,7 +181,7 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '$_checkedCount of $_totalItems checked',
+                        '$_checkedCount/$_totalItems',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+// Removed flutter_animate import for performance
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
@@ -10,12 +10,14 @@ import '../../core/blocs/ai_recipe/ai_recipe_state.dart';
 import '../../core/blocs/subscription/subscription_bloc.dart';
 import '../../core/blocs/subscription/subscription_state.dart';
 import '../../core/services/ai_limit_service.dart';
+import '../../core/services/revenuecat_service.dart';
 import '../../core/services/social_media_service.dart';
 import '../../widgets/recipe_card.dart';
 import '../../widgets/animated_orb.dart';
 import '../../widgets/paywall_widget.dart';
 import '../../widgets/animated_header.dart';
 import '../../widgets/grocery_list_widget.dart';
+import '../../widgets/debug_subscription_widget.dart';
 import '../recipe/recipe_detail_screen.dart';
 import '../profile/subscription_screen.dart';
 
@@ -51,11 +53,19 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
   }
 
   Future<void> _loadUsageStats() async {
+    print('🔄 Loading usage stats...');
+    
+    // Force refresh subscription status from RevenueCat
+    final revenueCatService = RevenueCatService.instance;
+    await revenueCatService.refreshSubscriptionStatus();
+    
     final stats = await AILimitService.instance.getUsageStats();
     setState(() {
       _remainingCredits = stats['remainingGenerations'] ?? 3;
       _isPremium = stats['isPremiumUser'] ?? false;
     });
+    
+    print('🔍 AI Screen - Premium status: $_isPremium, Credits: $_remainingCredits');
   }
 
   void _generateRecipe() async {
@@ -356,17 +366,17 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                     ),
                     child: Stack(
                       children: [
-                        // Subtle background orb
+                        // Disabled AnimatedOrb for performance - using simple container instead
                         Positioned(
                           top: -50,
                           right: -50,
-                          child: AnimatedOrb(
-                            size: 150,
-                            primaryColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                            secondaryColor: Theme.of(context).colorScheme.secondary.withOpacity(0.1),
-                            backgroundColor: Colors.transparent,
-                            hoverIntensity: 1.0,
-                            rotateOnHover: false,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Theme.of(context).colorScheme.primary.withOpacity(0.05),
+                            ),
                           ),
                         ),
                         // Content
@@ -436,16 +446,13 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                                   color: Colors.grey[100],
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      _buildInputTypeButton(0, Icons.text_fields, 'Text', _selectedInputType == 0),
-                                      _buildInputTypeButton(1, Icons.image, 'Image', _selectedInputType == 1),
-                                      _buildInputTypeButton(2, Icons.video_library, 'YouTube', _selectedInputType == 2),
-                                      _buildInputTypeButton(3, Icons.link, 'Social', _selectedInputType == 3),
-                                    ],
-                                  ),
+                                child: Row(
+                                  children: [
+                                    _buildInputTypeButton(0, Icons.text_fields, 'Text', _selectedInputType == 0),
+                                    _buildInputTypeButton(1, Icons.image, 'Image', _selectedInputType == 1),
+                                    _buildInputTypeButton(2, Icons.video_library, 'YouTube', _selectedInputType == 2),
+                                    _buildInputTypeButton(3, Icons.link, 'Social', _selectedInputType == 3),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 20),
@@ -481,7 +488,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                       ],
                     ),
                   ),
-                ).animate().fadeIn().slideY(begin: 0.1, end: 0),
+                ), // Animation removed for performance
                 
                 const SizedBox(height: 24),
                 
@@ -495,14 +502,19 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                         alignment: Alignment.center,
                         children: [
                           // Animated Orb Background
-                          Positioned.fill(
-                            child: AnimatedOrb(
-                              size: 300,
-                              primaryColor: Theme.of(context).colorScheme.primary,
-                              secondaryColor: Theme.of(context).colorScheme.secondary,
-                              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                              hoverIntensity: 2.0,
-                              rotateOnHover: true,
+                          // Disabled AnimatedOrb for performance - using simple loading indicator
+                          Container(
+                            width: 200,
+                            height: 200,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            ),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: Theme.of(context).colorScheme.primary,
+                                strokeWidth: 3,
+                              ),
                             ),
                           ),
                           // Loading Content Overlay
@@ -558,7 +570,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                         ],
                       ),
                     ),
-                  ).animate().fadeIn().scale(),
+                  ), // Animation removed for performance
                 ],
                 
                 // Result Section
@@ -575,11 +587,11 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(),
+                  ), // Animation removed for performance
                   const SizedBox(height: 16),
                   RecipeCard(
                     recipe: state.response.recipe!.copyWith(
-                      imageUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800', // Generic food image
+                      imageUrl: 'assets/animations/AI chef Generated image thumbnail.jpg', // AI Chef generated image
                     ),
                     onTap: () {
                       Navigator.push(
@@ -587,13 +599,13 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                         MaterialPageRoute(
                           builder: (context) => RecipeDetailScreen(
                             recipe: state.response.recipe!.copyWith(
-                              imageUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800',
+                              imageUrl: 'assets/animations/AI chef Generated image thumbnail.jpg',
                             ),
                           ),
                         ),
                       );
                     },
-                  ).animate().fadeIn().scale(),
+                  ); // Animation removed for performance
                   const SizedBox(height: 16),
                   
                   // Grocery List Widget
@@ -615,7 +627,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                           ),
                         );
                       },
-                    ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.1, end: 0),
+                    ); // Animation removed for performance
                   
                   const SizedBox(height: 16),
                   Row(
@@ -640,7 +652,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 200.ms),
+                  ); // Animation removed for performance
                 ],
                       ],
                     ),
@@ -655,8 +667,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
   }
 
   Widget _buildInputTypeButton(int index, IconData icon, String label, bool isSelected) {
-    return Container(
-      width: 80, // Fixed width to prevent overflow
+    return Flexible(
       child: GestureDetector(
         onTap: () {
           setState(() {
@@ -689,6 +700,7 @@ class _AIRecipeScreenState extends State<AIRecipeScreen> {
                 ),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
             ],
           ),

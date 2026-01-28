@@ -183,16 +183,17 @@ class _CreateRecipePostScreenState extends State<CreateRecipePostScreen> {
       // Submit recipe to bloc (for any additional processing)
       context.read<RecipeBloc>().add(RecipeCreated(recipe: recipe));
 
-      // Show success message and return to community tab
+      // Show success message and return to community screen
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Recipe published successfully!'),
+          content: Text('Recipe published successfully! Check it out in the community feed.'),
           backgroundColor: Colors.green,
+          duration: Duration(seconds: 3),
         ),
       );
       
-      // Return with navigation instruction to go to community tab
-      Navigator.of(context).pop({'success': true, 'navigateToTab': 2}); // Tab 2 is Community
+      // Simply navigate back - the community screen will refresh automatically
+      Navigator.of(context).pop({'success': true, 'refresh': true});
     }
   }
 

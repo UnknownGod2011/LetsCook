@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:uuid/uuid.dart';
 import '../models/recipe_model.dart';
+import '../config/environment.dart';
 
 class GeminiService {
   late final GenerativeModel _model;
@@ -9,7 +10,7 @@ class GeminiService {
   final _uuid = const Uuid();
 
   GeminiService({String? apiKey}) {
-    final key = apiKey ?? 'AIzaSyAojIky0CJ0GtjYo7Ixt4rlZsK3Z4gKbrg';
+    final key = apiKey ?? Environment.geminiApiKey;
     _model = GenerativeModel(
       model: 'gemini-2.5-flash',
       apiKey: key,
@@ -51,6 +52,10 @@ class GeminiService {
 
       return _parseRecipeWithGroceryListFromResponse(response.text ?? '');
     } catch (e) {
+      // Handle quota exceeded error specifically
+      if (e.toString().contains('quota') || e.toString().contains('rate limit') || e.toString().contains('exceeded')) {
+        throw GeminiException('API quota exceeded. Please try again later or check your billing settings. The API key is working but has reached its usage limit.');
+      }
       throw GeminiException('Failed to generate recipe with grocery list from text: $e');
     }
   }

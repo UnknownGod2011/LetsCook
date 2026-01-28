@@ -15,10 +15,16 @@ class AILimitService {
   
   /// Get the number of AI generations used today
   Future<int> getTodayGenerations() async {
-    await _resetIfNewDay();
-    
-    final generations = await _storageService.getSetting<int>(_aiGenerationsKey);
-    return generations ?? 0;
+    try {
+      await _resetIfNewDay();
+      
+      final generations = await _storageService.getSetting<int>(_aiGenerationsKey);
+      return generations ?? 0;
+    } catch (e) {
+      // If storage is not initialized, return 0
+      print('Storage not initialized, returning 0 generations: $e');
+      return 0;
+    }
   }
   
   /// Check if user can generate an AI recipe
@@ -73,15 +79,20 @@ class AILimitService {
   
   /// Check if it's a new day and reset counter if needed
   Future<void> _resetIfNewDay() async {
-    final today = DateTime.now();
-    final todayString = '${today.year}-${today.month}-${today.day}';
-    
-    final lastResetDate = await _storageService.getSetting<String>(_lastResetDateKey);
-    
-    if (lastResetDate != todayString) {
-      // It's a new day, reset the counter
-      await _storageService.saveSetting(_aiGenerationsKey, 0);
-      await _storageService.saveSetting(_lastResetDateKey, todayString);
+    try {
+      final today = DateTime.now();
+      final todayString = '${today.year}-${today.month}-${today.day}';
+      
+      final lastResetDate = await _storageService.getSetting<String>(_lastResetDateKey);
+      
+      if (lastResetDate != todayString) {
+        // It's a new day, reset the counter
+        await _storageService.saveSetting(_aiGenerationsKey, 0);
+        await _storageService.saveSetting(_lastResetDateKey, todayString);
+      }
+    } catch (e) {
+      // If storage is not initialized, skip reset
+      print('Storage not initialized, skipping reset: $e');
     }
   }
   
@@ -96,21 +107,34 @@ class AILimitService {
   
   /// Get usage statistics
   Future<Map<String, dynamic>> getUsageStats() async {
-    // Always check current subscription status
-    final isPremium = await _revenueCatService.hasProEntitlement();
-    
-    final todayGenerations = await getTodayGenerations();
-    final remainingGenerations = isPremium ? -1 : await getRemainingGenerations();
-    final limit = isPremium ? -1 : RevenueCatService.freeUserAIGenerationsPerDay;
-    
-    return {
-      'todayGenerations': todayGenerations,
-      'remainingGenerations': isPremium ? 999 : remainingGenerations, // Show 999 for premium users in UI
-      'dailyLimit': limit,
-      'isPremiumUser': isPremium,
-      'hasUnlimitedAccess': isPremium,
-      'usagePercentage': isPremium ? 0.0 : (todayGenerations / RevenueCatService.freeUserAIGenerationsPerDay),
-    };
+    try {
+      // Always check current subscription status
+      final isPremium = await _revenueCatService.hasProEntitlement();
+      
+      final todayGenerations = await getTodayGenerations();
+      final remainingGenerations = isPremium ? -1 : await getRemainingGenerations();
+      final limit = isPremium ? -1 : RevenueCatService.freeUserAIGenerationsPerDay;
+      
+      return {
+        'todayGenerations': todayGenerations,
+        'remainingGenerations': isPremium ? 999 : remainingGenerations, // Show 999 for premium users in UI
+        'dailyLimit': limit,
+        'isPremiumUser': isPremium,
+        'hasUnlimitedAccess': isPremium,
+        'usagePercentage': isPremium ? 0.0 : (todayGenerations / RevenueCatService.freeUserAIGenerationsPerDay),
+      };
+    } catch (e) {
+      // If there's any error, return safe defaults for free user
+      print('Error getting usage stats, returning free user defaults: $e');
+      return {
+        'todayGenerations': 0,
+        'remainingGenerations': RevenueCatService.freeUserAIGenerationsPerDay,
+        'dailyLimit': RevenueCatService.freeUserAIGenerationsPerDay,
+        'isPremiumUser': false,
+        'hasUnlimitedAccess': false,
+        'usagePercentage': 0.0,
+      };
+    }
   }
   
   /// Check if user has hit the daily limit

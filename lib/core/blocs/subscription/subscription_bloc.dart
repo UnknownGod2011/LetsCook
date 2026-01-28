@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../services/revenuecat_service.dart';
 import 'subscription_event.dart';
 import 'subscription_state.dart';
@@ -34,9 +35,15 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
       
       await _revenueCatService.initialize();
       
-      // Load initial data
+      // Load initial data normally
       final hasProEntitlement = await _revenueCatService.hasProEntitlement();
-      final customerInfo = await _revenueCatService.getCustomerInfo();
+      CustomerInfo? customerInfo;
+      try {
+        customerInfo = await _revenueCatService.getCustomerInfo();
+      } catch (e) {
+        // Customer info might not exist for free users
+        customerInfo = null;
+      }
       final offerings = await _revenueCatService.getOfferings();
       final subscriptionStatus = await _revenueCatService.getSubscriptionStatus();
       final canMakePayments = await _revenueCatService.canMakePayments();
@@ -58,8 +65,16 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     Emitter<SubscriptionState> emit,
   ) async {
     try {
-      final hasProEntitlement = await _revenueCatService.hasProEntitlement();
-      final customerInfo = await _revenueCatService.getCustomerInfo();
+      // Force refresh subscription status
+      final hasProEntitlement = await _revenueCatService.refreshSubscriptionStatus();
+      
+      CustomerInfo? customerInfo;
+      try {
+        customerInfo = await _revenueCatService.getCustomerInfo();
+      } catch (e) {
+        // Customer info might not exist for free users
+        customerInfo = null;
+      }
       final subscriptionStatus = await _revenueCatService.getSubscriptionStatus();
 
       if (state is SubscriptionLoaded) {

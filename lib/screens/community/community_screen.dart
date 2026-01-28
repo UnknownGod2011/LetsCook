@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+// Removed flutter_animate import for performance
 import '../../core/blocs/user_interaction/user_interaction_bloc.dart';
 import '../../core/blocs/user_interaction/user_interaction_event.dart';
 import '../../core/blocs/user_interaction/user_interaction_state.dart';
 import '../../core/models/user_interaction_model.dart';
+import '../../core/config/performance_config.dart';
 import '../../data/dummy_data.dart';
 import '../../widgets/community_post_card.dart';
 import '../../widgets/animated_header.dart';
@@ -13,7 +14,9 @@ import '../recipe/recipe_detail_screen.dart';
 import 'create_recipe_post_screen.dart';
 
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({super.key});
+  final Function(int)? onNavigateToTab;
+  
+  const CommunityScreen({super.key, this.onNavigateToTab});
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
@@ -23,10 +26,26 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void initState() {
     super.initState();
-    // Load user interaction summaries for all community posts
-    final userInteractionBloc = context.read<UserInteractionBloc>();
-    for (final post in DummyData.communityPosts) {
-      userInteractionBloc.add(UserInteractionLoadSummary(targetId: post.id));
+    // Disabled batch loading for performance - interactions will load on demand
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final userInteractionBloc = context.read<UserInteractionBloc>();
+    //   _loadCommunityInteractionSummariesInBatches(userInteractionBloc);
+    // });
+  }
+
+  void _loadCommunityInteractionSummariesInBatches(UserInteractionBloc bloc) async {
+    final batchSize = PerformanceConfig.adaptiveBatchSize;
+    final posts = DummyData.communityPosts;
+    
+    for (int i = 0; i < posts.length; i += batchSize) {
+      final batch = posts.skip(i).take(batchSize);
+      for (final post in batch) {
+        bloc.add(UserInteractionLoadSummary(targetId: post.id));
+      }
+      // Use adaptive delay based on performance mode
+      if (i + batchSize < posts.length) {
+        await Future.delayed(PerformanceConfig.adaptiveDelay);
+      }
     }
   }
 
@@ -236,12 +255,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         userInteractionBloc.add(UserInteractionLoadSummary(targetId: post.id));
                       }
                       
-                      // If navigation to tab is requested, we need to handle it at the parent level
-                      if (result['navigateToTab'] != null) {
-                        // Show a message that the post was published
+                      // Show additional success message
+                      if (result['refresh'] == true) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Your recipe has been published to the community!'),
+                            content: Text('Your recipe is now live in the community! 🎉'),
                             backgroundColor: Colors.green,
                             duration: Duration(seconds: 2),
                           ),
@@ -294,7 +312,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                               ),
                             );
                           },
-                        ).animate().fadeIn(delay: Duration(milliseconds: index * 100)).slideY(begin: 0.1, end: 0);
+                        ); // Removed animation for performance
                       },
                     );
                   },

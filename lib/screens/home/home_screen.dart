@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+// Removed flutter_animate import for performance
 import '../../core/blocs/recipe/recipe_bloc.dart';
 import '../../core/blocs/recipe/recipe_event.dart';
 import '../../core/blocs/recipe/recipe_state.dart';
 import '../../core/blocs/user_interaction/user_interaction_bloc.dart';
 import '../../core/blocs/user_interaction/user_interaction_event.dart';
+import '../../core/config/performance_config.dart';
 import '../../data/dummy_data.dart';
 import '../../widgets/recipe_card.dart';
 import '../../widgets/animated_header.dart';
@@ -27,10 +28,26 @@ class _HomeScreenState extends State<HomeScreen> {
     // Load recipes when screen initializes
     context.read<RecipeBloc>().add(const RecipeLoadRequested());
     
-    // Load user interaction summaries for recipes
-    final userInteractionBloc = context.read<UserInteractionBloc>();
-    for (final recipe in DummyData.recipes) {
-      userInteractionBloc.add(UserInteractionLoadSummary(targetId: recipe.id));
+    // Disabled batch loading for performance - interactions will load on demand
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final userInteractionBloc = context.read<UserInteractionBloc>();
+    //   _loadInteractionSummariesInBatches(userInteractionBloc);
+    // });
+  }
+
+  void _loadInteractionSummariesInBatches(UserInteractionBloc bloc) async {
+    final batchSize = PerformanceConfig.adaptiveBatchSize;
+    final recipes = DummyData.recipes;
+    
+    for (int i = 0; i < recipes.length; i += batchSize) {
+      final batch = recipes.skip(i).take(batchSize);
+      for (final recipe in batch) {
+        bloc.add(UserInteractionLoadSummary(targetId: recipe.id));
+      }
+      // Use adaptive delay based on performance mode
+      if (i + batchSize < recipes.length) {
+        await Future.delayed(PerformanceConfig.adaptiveDelay);
+      }
     }
   }
 
@@ -91,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     fillColor: Theme.of(context).colorScheme.surface,
                   ),
                 ),
-              ).animate().fadeIn().slideY(begin: -0.1, end: 0),
+              ), // Removed animation for performance
 
               // Content
               Expanded(
@@ -195,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             },
-          ).animate().fadeIn(delay: Duration(milliseconds: index * 100)).slideX(begin: 0.1, end: 0);
+          ); // Animation removed for performance
         },
       );
     }
@@ -243,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             },
-          ).animate().fadeIn(delay: Duration(milliseconds: index * 100)).slideX(begin: 0.1, end: 0);
+          ); // Animation removed for performance
         },
       );
     }

@@ -62,13 +62,25 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
       // Get updated summary from server and emit once
       final serverSummary = await _repository.getInteractionSummary(event.targetId);
       
+      // Reload user history to reflect the change
+      final updatedHistory = await _repository.getUserInteractions(
+        userId: _userId,
+        limit: 50,
+      );
+      
       if (currentState is UserInteractionLoaded) {
         final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
         updatedSummaries[event.targetId] = serverSummary;
         
-        emit(currentState.copyWith(summaries: updatedSummaries));
+        emit(currentState.copyWith(
+          summaries: updatedSummaries,
+          userHistory: updatedHistory,
+        ));
       } else {
-        emit(UserInteractionLoaded(summaries: {event.targetId: serverSummary}));
+        emit(UserInteractionLoaded(
+          summaries: {event.targetId: serverSummary},
+          userHistory: updatedHistory,
+        ));
       }
 
     } catch (e) {
@@ -112,13 +124,25 @@ class UserInteractionBloc extends Bloc<UserInteractionEvent, UserInteractionStat
       // Get updated summary from server and emit once
       final serverSummary = await _repository.getInteractionSummary(event.targetId);
       
+      // Reload user history to reflect the change
+      final updatedHistory = await _repository.getUserInteractions(
+        userId: _userId,
+        limit: 50,
+      );
+      
       if (currentState is UserInteractionLoaded) {
         final updatedSummaries = Map<String, UserInteractionSummary>.from(currentState.summaries);
         updatedSummaries[event.targetId] = serverSummary;
         
-        emit(currentState.copyWith(summaries: updatedSummaries));
+        emit(currentState.copyWith(
+          summaries: updatedSummaries,
+          userHistory: updatedHistory,
+        ));
       } else {
-        emit(UserInteractionLoaded(summaries: {event.targetId: serverSummary}));
+        emit(UserInteractionLoaded(
+          summaries: {event.targetId: serverSummary},
+          userHistory: updatedHistory,
+        ));
       }
 
     } catch (e) {

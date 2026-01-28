@@ -37,13 +37,14 @@ class _AnimatedOrbState extends State<AnimatedOrb>
   void initState() {
     super.initState();
     
+    // Reduce animation frequency for better performance
     _rotationController = AnimationController(
-      duration: widget.animationDuration,
+      duration: Duration(seconds: widget.animationDuration.inSeconds * 2), // Slower rotation
       vsync: this,
     )..repeat();
     
     _pulseController = AnimationController(
-      duration: const Duration(seconds: 3),
+      duration: const Duration(seconds: 4), // Slower pulse
       vsync: this,
     )..repeat(reverse: true);
     
@@ -226,19 +227,19 @@ class OrbPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0 + hover * 2.0;
 
-    // Multiple rotating rings
-    for (int i = 0; i < 3; i++) {
-      final ringRadius = radius * (0.4 + i * 0.15);
+    // Reduce number of rings for better performance
+    for (int i = 0; i < 2; i++) { // Reduced from 3 to 2
+      final ringRadius = radius * (0.4 + i * 0.2);
       final opacity = 0.3 + hover * 0.4 - i * 0.1;
       
       ringPaint.color = Color.lerp(
         primaryColor,
         secondaryColor,
-        i / 2.0,
+        i / 1.0, // Adjusted for 2 rings
       )!.withOpacity(opacity);
 
       canvas.save();
-      canvas.rotate((rotation + i * math.pi / 3) * (1 + i * 0.5));
+      canvas.rotate((rotation + i * math.pi / 2) * (1 + i * 0.5)); // Adjusted rotation
       
       // Draw partial ring arcs
       canvas.drawArc(
@@ -258,13 +259,13 @@ class OrbPainter extends CustomPainter {
       ..color = primaryColor.withOpacity(hover * 0.2)
       ..style = PaintingStyle.fill;
 
-    // Create wavy distortion effect
-    final path = Path();
-    const segments = 20;
+    // Simplified distortion effect for better performance
+    const segments = 12; // Reduced from 20 to 12
     
+    final path = Path();
     for (int i = 0; i <= segments; i++) {
       final angle = (i / segments) * 2 * math.pi;
-      final distortion = math.sin(angle * 3 + rotation * 2) * hover * 10;
+      final distortion = math.sin(angle * 2 + rotation) * hover * 8; // Simplified calculation
       final x = center.dx + (radius * 0.9 + distortion) * math.cos(angle);
       final y = center.dy + (radius * 0.9 + distortion) * math.sin(angle);
       

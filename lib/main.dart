@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/config/environment.dart';
 import 'core/theme/app_theme.dart';
@@ -27,22 +28,36 @@ import 'screens/splash/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // Set system UI overlay style
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
+  
+  // Set preferred orientations for better performance
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
+  
   // Initialize storage
   final storageService = StorageServiceImpl();
   await storageService.init();
   
-  // Initialize RevenueCat
+  // Initialize RevenueCat asynchronously without blocking app startup
   if (Environment.isDevelopment && kDebugMode) {
     debugPrint('Initializing RevenueCat in development mode...');
   }
   
-  try {
-    await RevenueCatService.instance.initialize();
-  } catch (e) {
+  // Don't await this - let it initialize in background
+  RevenueCatService.instance.initialize().catchError((e) {
     if (kDebugMode) {
       debugPrint('Failed to initialize RevenueCat: $e');
     }
-  }
+  });
   
   runApp(LetsCookApp(storageService: storageService));
 }

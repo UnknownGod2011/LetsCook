@@ -25,8 +25,11 @@ class AnimatedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+    final adjustedHeight = height + statusBarHeight;
+    
     return Container(
-      height: height,
+      height: adjustedHeight,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: gradientColors != null
@@ -57,7 +60,7 @@ class AnimatedHeader extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -89,7 +92,7 @@ class AnimatedHeader extends StatelessWidget {
                           child: Text(
                             title,
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: textColor,
                               letterSpacing: 0.5,
@@ -103,7 +106,7 @@ class AnimatedHeader extends StatelessWidget {
                           Text(
                             subtitle!,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: textColor.withOpacity(0.9),
                               fontWeight: FontWeight.w400,
                             ),
@@ -152,8 +155,11 @@ class AnimatedHeaderWithStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+    final adjustedHeight = height + statusBarHeight;
+    
     return Container(
-      height: height,
+      height: adjustedHeight,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: gradientColors != null
@@ -184,7 +190,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             children: [
               // Title Section
@@ -216,7 +222,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                           child: Text(
                             title,
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: textColor,
                               letterSpacing: 0.5,
@@ -230,7 +236,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                           Text(
                             subtitle!,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: textColor.withOpacity(0.9),
                               fontWeight: FontWeight.w400,
                             ),
@@ -244,7 +250,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                 ],
               ),
               
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               
               // Stats Section
               Row(
@@ -256,7 +262,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                   return Expanded(
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12),
@@ -270,7 +276,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                           Text(
                             stat.value,
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: textColor,
                             ),
@@ -279,7 +285,7 @@ class AnimatedHeaderWithStats extends StatelessWidget {
                           Text(
                             stat.label,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 11,
                               color: textColor.withOpacity(0.8),
                               fontWeight: FontWeight.w500,
                             ),

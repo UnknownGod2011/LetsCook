@@ -4,6 +4,7 @@ import '../../core/blocs/subscription/subscription_bloc.dart';
 import '../../core/blocs/subscription/subscription_event.dart';
 import '../../core/blocs/subscription/subscription_state.dart';
 import '../../core/services/revenuecat_service.dart';
+import '../../widgets/paywall_widget.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -35,10 +36,18 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           orElse: () => offerings.current!.availablePackages.first,
         );
         
-        // Purchase the package
-        final result = await RevenueCatService.instance.purchasePackage(package);
+        // Show RevenueCat paywall widget
+        final result = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => PaywallWidget(
+            onDismiss: () => Navigator.pop(context, false),
+            offeringIdentifier: offerings.current!.identifier,
+          ),
+        );
         
-        if (result.success && result.hasProEntitlement) {
+        if (result == true) {
+          // Purchase was successful, refresh subscription status
           context.read<SubscriptionBloc>().add(SubscriptionCheckStatus());
           
           ScaffoldMessenger.of(context).showSnackBar(
@@ -49,13 +58,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           );
           
           Navigator.pop(context);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result.errorMessage ?? 'Purchase failed'),
-              backgroundColor: Colors.red,
-            ),
-          );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

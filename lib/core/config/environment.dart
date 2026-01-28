@@ -10,7 +10,7 @@ class Environment {
   
   /// Gemini AI API Key
   /// TODO: Load from environment variables in production
-  static const String geminiApiKey = 'your-gemini-api-key-here';
+  static const String geminiApiKey = 'AIzaSyAJ5gutrLdVKNuL3IWxmGsRT7Wvhmav-t4';
   
   /// YouTube Data API Key
   /// TODO: Load from environment variables in production

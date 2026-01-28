@@ -6,6 +6,7 @@ import '../../core/blocs/user_interaction/user_interaction_event.dart';
 import '../../core/blocs/user_interaction/user_interaction_state.dart';
 import '../../core/blocs/subscription/subscription_bloc.dart';
 import '../../core/blocs/subscription/subscription_state.dart';
+import '../../core/blocs/subscription/subscription_event.dart';
 import '../../core/blocs/authentication/authentication_bloc.dart';
 import '../../core/blocs/authentication/authentication_event.dart';
 import '../../core/blocs/authentication/authentication_state.dart';
@@ -37,6 +38,11 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
     // Load user interaction history
     context.read<UserInteractionBloc>().add(
       const UserInteractionLoadUserHistory(),
+    );
+    
+    // Force refresh subscription status when profile loads
+    context.read<SubscriptionBloc>().add(
+      const SubscriptionCheckStatus(),
     );
   }
 
